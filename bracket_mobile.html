@@ -3,6 +3,14 @@
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#14110d;color:#eee3cc;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;background:#14110dee;backdrop-filter:blur(6px);padding:14px 12px 8px;z-index:5;border-bottom:1px solid #3a3022}
 h1{margin:0 0 10px;font-size:19px;letter-spacing:1.5px;color:#d9b46a;text-align:center}
+h1{display:flex;align-items:center;justify-content:center;gap:12px}h1 .om{font-size:30px;line-height:1;letter-spacing:0;color:#d9b46a;text-shadow:0 0 14px #d9b46a40}
+.rb{position:relative;display:flex;align-items:center;gap:14px;height:92px;margin:20px 0 10px;padding:0 14px;border:1px solid #3a3022;border-radius:10px;overflow:hidden;background:#17130e}
+.rb:before{content:"";position:absolute;inset:0;background:var(--bd) center/cover no-repeat;opacity:.34}
+.rb:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#14110df2 0%,#14110dc0 45%,#14110d40 100%)}
+.rb img,.rb span{position:relative;z-index:1}
+.rb img{width:44px;height:auto;padding:2px;background:#2a2314;border:1px solid #8a7040;border-radius:2px;filter:sepia(.35) saturate(.7) brightness(.92);flex:0 0 auto}
+.rb span{color:#d9b46a;font-size:15px;letter-spacing:2px;text-transform:uppercase;line-height:1.35;text-shadow:0 1px 6px #000}
+.strip{display:flex;justify-content:center;gap:10px;margin:6px 0 4px}.strip img{width:56px;height:auto;padding:2px;background:#2a2314;border:1px solid #8a7040;border-radius:2px;filter:sepia(.35) saturate(.7) brightness(.9);opacity:.9}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:0 0 auto;background:#221d16;color:#cdbb95;border:1px solid #4a3d28;border-radius:18px;padding:8px 13px;font:14px Georgia}
 .tabs button.on{background:#d9b46a;color:#14110d;border-color:#d9b46a}
 main{padding:10px 12px 40px}h2{color:#c9a35a;font-size:15px;letter-spacing:2px;text-transform:uppercase;margin:18px 2px 8px}
@@ -19,7 +27,7 @@ main{padding:10px 12px 40px}h2{color:#c9a35a;font-size:15px;letter-spacing:2px;t
 .vs{text-align:center;color:#8a7a5a;letter-spacing:3px}.close{width:100%;padding:12px;margin-top:6px;background:#2a231a;color:#cdbb95;border:0;border-radius:8px;font:15px Georgia}
 .reset{display:block;margin:30px auto 0;background:none;border:1px solid #4a3d28;color:#8a7a5a;padding:8px 14px;border-radius:6px;font:13px Georgia}
 </style></head><body>
-<header><h1>TREASURE WARRIORS<br>HAIKU TOURNAMENT</h1><div class="tabs" id="tabs"></div></header>
+<header><h1><span class="om">&Omega;</span><span>TREASURE WARRIORS<br>HAIKU TOURNAMENT</span><span class="om">&Omega;</span></h1><div class="tabs" id="tabs"></div></header>
 <main id="main"></main>
 <div id="sheet" onclick="if(event.target===this)closeS()"><div class="panel" id="panel"></div></div>
 <script>
@@ -615,23 +623,26 @@ const ROUND1 = [
 
 const REGIONS = [
   {
-    "name": "Warm Waters",
+    "name": "The Thrill of the Chase",
     "start": 0
   },
   {
-    "name": "Home of Brown",
+    "name": "Too Far to Walk",
     "start": 8
   },
   {
-    "name": "Marvel Gaze",
+    "name": "Once Upon a While",
     "start": 16
   },
   {
-    "name": "Brave & in the Wood",
+    "name": "The Secrets of San Lazaro",
     "start": 24
   }
 ];
 
+const RKEY=["thrill","tftw","ouaw","secrets"];
+function banner(name){const i=REGIONS.findIndex(r=>r.name===name);if(i<0)return `<h2>${e(name)}</h2>`;const k=RKEY[i];return `<div class="rb" style="--bd:url(img/bg_${k}.jpg)"><img src="img/cover_${k}.jpg" alt=""><span>${e(name)}</span></div>`}
+const STRIP=`<div class="strip">${RKEY.map(k=>`<img src="img/cover_${k}.jpg" alt="">`).join('')}</div>`;
 const KEY="tw-haiku-mobile-v1";
 const RN=["Round of 64","Round of 32","Sweet 16","Elite 8","Final Four","Championship"];
 const SIZES=[32,16,8,4,2,1];
@@ -647,7 +658,7 @@ function regionOf(r,n){if(r>3)return null;const per=SIZES[r]/4;return REGIONS[Ma
 function render(){
  document.getElementById('tabs').innerHTML=RN.map((x,i)=>`<button class="${i===tab?'on':''}" onclick="tab=${i};render();scrollTo(0,0)">${x}</button>`).join('');
  let h='',last=null;
- for(let n=0;n<SIZES[tab];n++){const reg=regionOf(tab,n);if(reg!==last){h+=`<h2>${e(reg||(tab===4?"Final Four":"Championship"))}</h2>`;last=reg}
+ for(let n=0;n<SIZES[tab];n++){const reg=regionOf(tab,n);if(reg!==last){h+=reg?banner(reg):`<h2>${e(tab===4?"Final Four":"Championship")}</h2>${STRIP}`;last=reg}
   const [a,b]=pair(tab,n),w=W[tab+"-"+n];
   const row=x=>!x?`<div class="row tbd">TBD</div>`:`<div class="row ${w?(w===x?'w':'l'):''}">${e(x)}</div>`;
   h+=`<div class="card" onclick="openS(${tab},${n})"><div class="num">Match ${n+1}</div>${row(a)}${row(b)}</div>`}

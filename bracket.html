@@ -96,11 +96,14 @@ header.top h1 {
 
 header.top h1 .orn {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  background: var(--turquoise);
-  transform: rotate(45deg);
-  box-shadow: 0 0 10px rgba(62, 181, 168, 0.55);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(212, 175, 106, 0.25);
   flex-shrink: 0;
 }
 
@@ -152,19 +155,37 @@ header.top h1 .orn {
 .rail .rlabel {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
+  padding: 10px 0;
+  min-height: 0;
+}
+.rail .rtext {
   writing-mode: vertical-rl;
   font-family: var(--font-display);
-  font-size: 14px;
-  letter-spacing: 0.14em;
+  font-size: 13px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--gold);
   opacity: 0.95;
   text-shadow: 0 0 8px #100e0c, 0 0 10px #100e0c, 0 0 14px #100e0c;
-  padding: 12px 0;
 }
-.rail.left .rlabel { transform: rotate(180deg); }
+.rail.left .rtext { transform: rotate(180deg); }
+.rail .rmedal {
+  width: 34px;
+  height: auto;
+  display: block;
+  padding: 2px;
+  background: #2a2314;
+  border: 1px solid rgba(212, 175, 106, 0.55);
+  border-radius: 2px;
+  filter: sepia(0.35) saturate(0.7) brightness(0.9);
+  opacity: 0.92;
+  flex-shrink: 0;
+}
 
 .side {
   flex: 1;
@@ -184,7 +205,27 @@ header.top h1 .orn {
   border-top: 1px solid rgba(212, 175, 106, 0.16);
 }
 
+/* themed book-art backdrop: faint, tinted, feathered at the edges */
+.region::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bd) center / cover no-repeat;
+  opacity: 0.30;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 62% 78% at var(--mx, 35%) 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 78% at var(--mx, 35%) 50%, #000 30%, transparent 100%);
+}
+.side#side-right .region::before { --mx: 65%; }
+.region[data-theme="thrill"]  { --bd: url("img/bg_thrill.jpg"); }
+.region[data-theme="tftw"]    { --bd: url("img/bg_tftw.jpg"); }
+.region[data-theme="ouaw"]    { --bd: url("img/bg_ouaw.jpg"); }
+.region[data-theme="secrets"] { --bd: url("img/bg_secrets.jpg"); }
+
 .region-body {
+  position: relative;
+  z-index: 1;
   height: 100%;
   display: flex;
   flex-direction: row;
@@ -349,6 +390,43 @@ header.top h1 .orn {
   align-items: stretch;
   height: 100%;
   padding: 0 2px;
+}
+
+.finals { position: relative; }
+.cover-strip {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  z-index: 2;
+  pointer-events: none;
+}
+.cover-strip img {
+  width: 66px;
+  height: auto;
+  display: block;
+  padding: 3px;
+  background: #2a2314;
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  border-radius: 2px;
+  filter: sepia(0.35) saturate(0.7) brightness(0.88);
+  opacity: 0.85;
+}
+.cover-strip-label {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  white-space: nowrap;
+  z-index: 2;
 }
 
 .span-conn, .champ-conn {
@@ -631,13 +709,13 @@ header.top h1 .orn {
 <body>
   <div id="stage">
     <header class="top">
-      <h1><span class="orn"></span> Treasure Warriors Haiku Tournament <span class="orn"></span></h1>
+      <h1><span class="orn">&Omega;</span> Treasure Warriors Haiku Tournament <span class="orn">&Omega;</span></h1>
       <button type="button" id="reset" title="Clear all winners">Reset bracket</button>
     </header>
     <div class="board">
       <div class="rail left">
-        <div class="rlabel">Warm Waters</div>
-        <div class="rlabel">Home of Brown</div>
+        <div class="rlabel"><img class="rmedal" src="img/cover_thrill.jpg" alt="" /><span class="rtext">The Thrill of the Chase</span></div>
+        <div class="rlabel"><img class="rmedal" src="img/cover_tftw.jpg" alt="" /><span class="rtext">Too Far to Walk</span></div>
       </div>
       <div class="side" id="side-left"></div>
       <div class="finals">
@@ -655,11 +733,15 @@ header.top h1 .orn {
         <div class="champ-conn"><div class="champ-joint"></div></div>
         <div class="ff-col" id="ff-1-host"></div>
         <div class="span-conn"><div class="span-joint right"></div></div>
+        <div class="cover-strip">
+          <img src="img/cover_thrill.jpg" alt="" /><img src="img/cover_tftw.jpg" alt="" /><img src="img/cover_ouaw.jpg" alt="" /><img src="img/cover_secrets.jpg" alt="" />
+        </div>
+        <div class="cover-strip-label">Four books by Forrest Fenn</div>
       </div>
       <div class="side" id="side-right"></div>
       <div class="rail right">
-        <div class="rlabel">Marvel Gaze</div>
-        <div class="rlabel">Brave &amp; in the Wood</div>
+        <div class="rlabel"><img class="rmedal" src="img/cover_ouaw.jpg" alt="" /><span class="rtext">Once Upon a While</span></div>
+        <div class="rlabel"><img class="rmedal" src="img/cover_secrets.jpg" alt="" /><span class="rtext">The Secrets of San Lazaro</span></div>
       </div>
     </div>
     <div id="modal" role="dialog" aria-modal="true" aria-label="Matchup">
@@ -1279,19 +1361,19 @@ const ROUND1 = [
 
 const REGIONS = [
   {
-    "name": "Warm Waters",
+    "name": "The Thrill of the Chase",
     "start": 0
   },
   {
-    "name": "Home of Brown",
+    "name": "Too Far to Walk",
     "start": 8
   },
   {
-    "name": "Marvel Gaze",
+    "name": "Once Upon a While",
     "start": 16
   },
   {
-    "name": "Brave & in the Wood",
+    "name": "The Secrets of San Lazaro",
     "start": 24
   }
 ];
@@ -1494,6 +1576,7 @@ function fillRoundCol(col, prefix, from, to, hook) {
 function buildRegion(regionIndex, rtl) {
   const region = document.createElement("div");
   region.className = "region";
+  region.dataset.theme = ["thrill", "tftw", "ouaw", "secrets"][regionIndex];
   const body = document.createElement("div");
   body.className = "region-body" + (rtl ? " rtl" : "");
   const hookOut = rtl ? "left" : "right";
