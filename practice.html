@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Treasure Warriors Haiku Tournament</title>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #100e0c;
+      color: #d4af6a;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    p { padding: 1.5rem; line-height: 1.5; }
+    a { color: #3eb5a8; }
+  </style>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var force = params.get("view");
+      var ua = navigator.userAgent || "";
+      var phone = /Mobi|Android|iPhone|iPod/i.test(ua);
+      var narrow = window.innerWidth < 900;
+      var page = force === "desktop" ? "practice_bracket.html"
+        : force === "mobile" ? "practice_mobile.html"
+        : (phone || narrow ? "practice_mobile.html" : "practice_bracket.html");
+      location.replace(page);
+    })();
+  </script>
+</head>
+<body>
+  <p>
+    Opening the Treasure Warriors Haiku Tournament.
+    If the page does not switch automatically, open the
+    <a href="practice_mobile.html">phone bracket</a>
+    or the
+    <a href="practice_bracket.html">full bracket</a>.
+  </p>
+</body>
+</html>

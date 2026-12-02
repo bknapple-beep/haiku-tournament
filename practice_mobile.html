@@ -1,0 +1,675 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Treasure Warriors Haiku Tournament</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#14110d;color:#eee3cc;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;background:#14110dee;backdrop-filter:blur(6px);padding:14px 12px 8px;z-index:5;border-bottom:1px solid #3a3022}
+h1{margin:0 0 10px;font-size:19px;letter-spacing:1.5px;color:#d9b46a;text-align:center}
+h1{display:flex;align-items:center;justify-content:center;gap:12px}h1 .om{font-size:30px;line-height:1;letter-spacing:0;color:#d9b46a;text-shadow:0 0 14px #d9b46a40}
+.rb{position:relative;display:flex;align-items:center;gap:14px;height:92px;margin:20px 0 10px;padding:0 14px;border:1px solid #3a3022;border-radius:10px;overflow:hidden;background:#17130e}
+.rb:before{content:"";position:absolute;inset:0;background:var(--bd) center/cover no-repeat;opacity:.34}
+.rb:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#14110df2 0%,#14110dc0 45%,#14110d40 100%)}
+.rb img,.rb span{position:relative;z-index:1}
+.rb img{width:44px;height:auto;padding:2px;background:#2a2314;border:1px solid #8a7040;border-radius:2px;filter:sepia(.35) saturate(.7) brightness(.92);flex:0 0 auto}
+.rb span{color:#d9b46a;font-size:15px;letter-spacing:2px;text-transform:uppercase;line-height:1.35;text-shadow:0 1px 6px #000}
+.strip{display:flex;justify-content:center;gap:10px;margin:6px 0 4px}.strip img{width:56px;height:auto;padding:2px;background:#2a2314;border:1px solid #8a7040;border-radius:2px;filter:sepia(.35) saturate(.7) brightness(.9);opacity:.9}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:0 0 auto;background:#221d16;color:#cdbb95;border:1px solid #4a3d28;border-radius:18px;padding:8px 13px;font:14px Georgia}
+.tabs button.on{background:#d9b46a;color:#14110d;border-color:#d9b46a}
+main{padding:10px 12px 40px}h2{color:#c9a35a;font-size:15px;letter-spacing:2px;text-transform:uppercase;margin:18px 2px 8px}
+.card{background:#1e1912;border:1px solid #3a3022;border-radius:10px;margin-bottom:10px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;font-size:16px}.row+.row{border-top:1px solid #2e271d}
+.row.w{color:#f2d79a;font-weight:bold}.row.w:after{content:"✓";color:#9fd18b}.row.l{color:#6e6250;text-decoration:line-through}.row.tbd{color:#5e5444;font-style:italic}
+.num{font-size:11px;color:#8a7a5a;padding:6px 14px 0}
+.champ{text-align:center;padding:24px;border:1px solid #d9b46a;border-radius:12px;margin:16px 0;color:#f2d79a;font-size:22px}
+#sheet{position:fixed;inset:0;background:#000a;display:none;z-index:10;align-items:flex-end}#sheet.on{display:flex}
+.panel{background:#1a1610;width:100%;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px 16px 28px;border-top:2px solid #d9b46a}
+.h{background:#221d16;border:1px solid #3a3022;border-radius:10px;padding:14px;margin:10px 0}.h .n{color:#f2d79a;font-weight:bold;font-size:17px}
+.h .t{color:#b9a98a;font-size:13px;margin-top:3px}.h p{font-style:italic;font-size:17px;line-height:1.55;margin:10px 0}
+.h button{width:100%;padding:11px;border-radius:8px;border:1px solid #d9b46a;background:transparent;color:#d9b46a;font:15px Georgia}.h.win button{background:#d9b46a;color:#14110d}
+.vs{text-align:center;color:#8a7a5a;letter-spacing:3px}.close{width:100%;padding:12px;margin-top:6px;background:#2a231a;color:#cdbb95;border:0;border-radius:8px;font:15px Georgia}
+.reset{display:block;margin:30px auto 0;background:none;border:1px solid #4a3d28;color:#8a7a5a;padding:8px 14px;border-radius:6px;font:13px Georgia}
+</style></head><body>
+<header><h1><span class="om">&Omega;</span><span>TREASURE WARRIORS<br>HAIKU TOURNAMENT</span><span class="om">&Omega;</span></h1><div class="tabs" id="tabs"></div></header>
+<main id="main"></main>
+<div id="sheet" onclick="if(event.target===this)closeS()"><div class="panel" id="panel"></div></div>
+<script>
+const ENTRIES = {
+  "Amber Eagle": {
+    "title": null,
+    "lines": [
+      "FF hid a trove -",
+      "Many people went crazy-",
+      "Love was the cure all."
+    ]
+  },
+  "Canyon Finch": {
+    "title": null,
+    "lines": [
+      "Just off the main road,",
+      "Look toward the quiet edge,",
+      "Find the flint you seek."
+    ]
+  },
+  "Canyon Salmon": {
+    "title": null,
+    "lines": [
+      "I've flown high and low",
+      "Can't see Forrest through the trees",
+      "Teeth of Rockies smile"
+    ]
+  },
+  "Clever Eagle": {
+    "title": null,
+    "lines": [
+      "Keep calm, treasure one",
+      "And dig with the ones you love",
+      "Fenn's chase never ends"
+    ]
+  },
+  "Cobalt Badger": {
+    "title": null,
+    "lines": [
+      "Lost my spot today—",
+      "Where did I press that signed leaf",
+      "Inside Fenn's old book?"
+    ]
+  },
+  "Compass Trout": {
+    "title": null,
+    "lines": [
+      "Where the rivers bend",
+      "Through the valley of Bison",
+      "His spirit still roams"
+    ]
+  },
+  "Coyote Moose": {
+    "title": null,
+    "lines": [
+      "Fisherman, or fish?",
+      "Seeker, or most precious prey?",
+      "Only the Judge knows."
+    ]
+  },
+  "Crimson Otter": {
+    "title": null,
+    "lines": [
+      "Hello Ben Knapple,",
+      "I am deeply closeted,",
+      "My name is Allen"
+    ]
+  },
+  "Drifter Bobcat": {
+    "title": null,
+    "lines": [
+      "Sparkle in your eyes",
+      "Mysterious man's warm smile",
+      "Flame of adventure"
+    ]
+  },
+  "Drifter Wolf": {
+    "title": null,
+    "lines": [
+      "The lives he carried",
+      "across his wars for us. May",
+      "his ghosts tarry scant."
+    ]
+  },
+  "Dusty Beaver": {
+    "title": null,
+    "lines": [
+      "Hands of time through Blue.",
+      "Parchment, quill, candlelight's glow.",
+      "Content memories."
+    ]
+  },
+  "Dusty Salmon": {
+    "title": null,
+    "lines": [
+      "Wonka is reborn",
+      "In an unfamiliar guise",
+      "A silver haired rogue"
+    ]
+  },
+  "Ember Heron": {
+    "title": null,
+    "lines": [
+      "A lie dressed as truth",
+      "Tall tales add a little height",
+      "But Time squares the score"
+    ]
+  },
+  "Frosty Eagle": {
+    "title": null,
+    "lines": [
+      "Put in at Brown's home",
+      "Crossing the creek to find Blaze",
+      "Your quest has begun"
+    ]
+  },
+  "Frosty Wolf": {
+    "title": null,
+    "lines": [
+      "Nature's fleeting light—",
+      "Will-o'-the-wisps will quiver.",
+      "Alas, I am yours."
+    ]
+  },
+  "Gentle Badger": {
+    "title": null,
+    "lines": [
+      "The oak fell at last,",
+      "plunging through lush canopy;",
+      "acorns wait for spring"
+    ]
+  },
+  "Granite Badger": {
+    "title": null,
+    "lines": [
+      "Memories of old",
+      "Suspended in time and space;",
+      "Embers of his love."
+    ]
+  },
+  "Granite Bison": {
+    "title": null,
+    "lines": [
+      "Must Write a Haiku",
+      "Probably about Treasure",
+      "It's All I Think Of"
+    ]
+  },
+  "Hidden Finch": {
+    "title": null,
+    "lines": [
+      "Forrest fills the chest",
+      "Mario searches the canyon",
+      "Blaze watches the gold"
+    ]
+  },
+  "Hidden Stag": {
+    "title": null,
+    "lines": [
+      "Within thought of past",
+      "And promise for the future",
+      "The Forrest still grows"
+    ]
+  },
+  "Humble Fox": {
+    "title": null,
+    "lines": [
+      "Sudden silence fell",
+      "Still his spirit lives with us",
+      "Till time itself ends"
+    ]
+  },
+  "Ivory Bison": {
+    "title": null,
+    "lines": [
+      "Hidden paths unfold,",
+      "New horizons meet the eye-",
+      "Wonder wakes the mind."
+    ]
+  },
+  "Jade Cougar": {
+    "title": null,
+    "lines": [
+      "Forrest flew through life",
+      "Some say he jumped from two planes",
+      "He said, \"Hahaha!\""
+    ]
+  },
+  "Jade Heron": {
+    "title": null,
+    "lines": [
+      "Gone, not forgotten",
+      "Forrest Fenn lives on in us",
+      "We are his shadow"
+    ]
+  },
+  "Lantern Bear": {
+    "title": null,
+    "lines": [
+      "Arrow in the dust",
+      "Points to a soul reflection",
+      "Of Mercy and Grace"
+    ]
+  },
+  "Lantern Finch": {
+    "title": null,
+    "lines": [
+      "captivated by",
+      "twenty four lines of challenge,",
+      "forest is the muse"
+    ]
+  },
+  "Lonely Lynx": {
+    "title": null,
+    "lines": [
+      "Wings folded at last,",
+      "River stones and fading light,",
+      "Tackle box latched shut."
+    ]
+  },
+  "Lucky Coyote": {
+    "title": null,
+    "lines": [
+      "Warms you with a smile",
+      "Little dog upon his lap",
+      "Sparkle in his eye"
+    ]
+  },
+  "Mesa Bison": {
+    "title": null,
+    "lines": [
+      "City lights below -",
+      "Many parts, sum of the hole",
+      "Adobe / abode"
+    ]
+  },
+  "Mesa Jackal": {
+    "title": null,
+    "lines": [
+      "Who's the Maverick,",
+      "Why Forrest Fenn is of course,",
+      "He knew DBC"
+    ]
+  },
+  "Mesa Owl": {
+    "title": null,
+    "lines": [
+      "Forrest Fenn, the Rake",
+      "He wanted to be your friend",
+      "You could not resist"
+    ]
+  },
+  "Midnight Cougar": {
+    "title": null,
+    "lines": [
+      "The thrill of the chase",
+      "Love revealed in the jungle",
+      "Fenn's Magnum Opus"
+    ]
+  },
+  "Misty Trout": {
+    "title": null,
+    "lines": [
+      "Hi Jack, you found me,",
+      "I HiJacked Flight 305,",
+      "I am DBC."
+    ]
+  },
+  "Nomad Bobcat": {
+    "title": null,
+    "lines": [
+      "I have gone alone",
+      "A shadow falls from the clouds",
+      "Warm waters run cold"
+    ]
+  },
+  "Pebble Hawk": {
+    "title": null,
+    "lines": [
+      "The knight rides at night",
+      "O madam' I'm Adam O",
+      "The king in tight threads"
+    ]
+  },
+  "Quiet Jackal": {
+    "title": null,
+    "lines": [
+      "The stars light the sky",
+      "Fenn's footsteps fade into time",
+      "Whispers through the pines"
+    ]
+  },
+  "Rambling Bear": {
+    "title": null,
+    "lines": [
+      "Below home of Brown",
+      "The canyon kept his secret",
+      "Now it keeps him too"
+    ]
+  },
+  "Ranger Elk": {
+    "title": null,
+    "lines": [
+      "Small point uncovered.",
+      "The past comes alive again.",
+      "And a boy will dream"
+    ]
+  },
+  "Rusty Elk": {
+    "title": null,
+    "lines": [
+      "Felled from foreign skies",
+      "Tale of Fenn left like litter",
+      "It is time for rest"
+    ]
+  },
+  "Saddle Salmon": {
+    "title": null,
+    "lines": [
+      "The trees beckon Fenn",
+      "Putting down his load he sits",
+      "Forrest's Forest is for rests."
+    ]
+  },
+  "Scarlet Bobcat": {
+    "title": null,
+    "lines": [
+      "Hard time on the trail",
+      "Visions seen from up above",
+      "The end draws near now"
+    ]
+  },
+  "Scarlet Cougar": {
+    "title": null,
+    "lines": [
+      "As a lad I Dreamt",
+      "A dream of gold loot to hunt",
+      "yet to be that day."
+    ]
+  },
+  "Scarlet Moose": {
+    "title": null,
+    "lines": [
+      "Purple mountain streams",
+      "Restful leaves in starlit dreams",
+      "Home, forever peace"
+    ]
+  },
+  "Scarlet Wren": {
+    "title": null,
+    "lines": [
+      "We miss your bold voice",
+      "Keen words keep our laughter free",
+      "Your joy still lives on"
+    ]
+  },
+  "Shadow Finch": {
+    "title": null,
+    "lines": [
+      "son, brother, angler,",
+      "pilot, explorer, husband,",
+      "father, grandpa--Fenn."
+    ]
+  },
+  "Silver Finch": {
+    "title": null,
+    "lines": [
+      "Please tell your father",
+      "Who one time called me a fraud",
+      "He spelled Dan all wrong"
+    ]
+  },
+  "Silver Ram": {
+    "title": null,
+    "lines": [
+      "Life is art outside.",
+      "Mountains rivers earth and sky.",
+      "Where I chose to die."
+    ]
+  },
+  "Silver Wolf": {
+    "title": null,
+    "lines": [
+      "Digging up the past,",
+      "Finding the turquoise blue beads.",
+      "That My Grandson Wears."
+    ]
+  },
+  "Stormy Coyote": {
+    "title": null,
+    "lines": [
+      "Leaned back against her",
+      "My lunchmeat sandwich and milk",
+      "It wasn't the same"
+    ]
+  },
+  "Sunny Bison": {
+    "title": null,
+    "lines": [
+      "Wispy clouds blue skies",
+      "Peaceful scenes abound untold",
+      "Windy throne reknown"
+    ]
+  },
+  "Sunny Coyote": {
+    "title": null,
+    "lines": [
+      "eight buried bronze bells",
+      "each with a story to tell",
+      "it aint over yet"
+    ]
+  },
+  "Sunny Magpie": {
+    "title": null,
+    "lines": [
+      "Remember the place?",
+      "The garden by the waters,",
+      "North winds bring the peace."
+    ]
+  },
+  "Sunny Wren": {
+    "title": null,
+    "lines": [
+      "Young lad casts a line",
+      "Flying high, married to time",
+      "There he is, -"
+    ]
+  },
+  "Turquoise Finch": {
+    "title": null,
+    "lines": [
+      "Hooked by history",
+      "Exploration through all times",
+      "Forge your life, not mine"
+    ]
+  },
+  "Wandering Magpie": {
+    "title": null,
+    "lines": [
+      "Lines drawn in the pines,",
+      "Where warm waters halt their flow,",
+      "Mountains keep his word."
+    ]
+  },
+  "Wandering Trout": {
+    "title": null,
+    "lines": [
+      "Who is Forrest Fenn?",
+      "Is he who they think he is?",
+      "Skippy wouldn't tell."
+    ]
+  },
+  "Aspen Heron": { "title": null, "lines": ["I hiked all day long", "looking for the chest of gold", "just found a beer can"] },
+  "Juniper Fox": { "title": null, "lines": ["Enlightened Our Lives-", "Gave \u201cThe Chase\u201d, Now Shines In\u2026", "Canopy Of Stars"] },
+  "Cottonwood Hawk": { "title": null, "lines": ["where warm waters halt", "I still dont know what that means", "maybe nobody"] },
+  "Ponderosa Elk": { "title": null, "lines": ["the blaze is a rock", "or maybe its a tree mark", "or an owl I guess"] },
+  "Spruce Otter": { "title": null, "lines": ["Forrest hid a box", "somewhere up in the mountains", "I wish I knew where"] },
+  "Pinyon Wren": { "title": null, "lines": ["bronze box full of gold", "Forrest Fenn was a smart guy", "he sure fooled us all"] },
+  "Hemlock Lynx": { "title": null, "lines": ["my wife thinks Im nuts", "I drove to Santa Fe twice", "she might be right tho"] },
+  "Sycamore Owl": { "title": null, "lines": ["too far to walk now", "heavy loads and water high", "I forgot my snacks"] }
+};
+
+const ROUND1 = [
+  [
+    "Rambling Bear",
+    "Scarlet Bobcat"
+  ],
+  [
+    "Canyon Salmon",
+    "Aspen Heron"
+  ],
+  [
+    "Coyote Moose",
+    "Drifter Bobcat"
+  ],
+  [
+    "Lantern Finch",
+    "Granite Badger"
+  ],
+  [
+    "Canyon Finch",
+    "Jade Heron"
+  ],
+  [
+    "Hidden Stag",
+    "Nomad Bobcat"
+  ],
+  [
+    "Sunny Wren",
+    "Sunny Coyote"
+  ],
+  [
+    "Wandering Trout",
+    "Spruce Otter"
+  ],
+  [
+    "Midnight Cougar",
+    "Cottonwood Hawk"
+  ],
+  [
+    "Mesa Jackal",
+    "Saddle Salmon"
+  ],
+  [
+    "Humble Fox",
+    "Ranger Elk"
+  ],
+  [
+    "Scarlet Moose",
+    "Hemlock Lynx"
+  ],
+  [
+    "Misty Trout",
+    "Ponderosa Elk"
+  ],
+  [
+    "Ivory Bison",
+    "Jade Cougar"
+  ],
+  [
+    "Pebble Hawk",
+    "Granite Bison"
+  ],
+  [
+    "Mesa Bison",
+    "Dusty Beaver"
+  ],
+  [
+    "Lonely Lynx",
+    "Crimson Otter"
+  ],
+  [
+    "Silver Ram",
+    "Frosty Wolf"
+  ],
+  [
+    "Scarlet Wren",
+    "Pinyon Wren"
+  ],
+  [
+    "Cobalt Badger",
+    "Scarlet Cougar"
+  ],
+  [
+    "Hidden Finch",
+    "Wandering Magpie"
+  ],
+  [
+    "Stormy Coyote",
+    "Frosty Eagle"
+  ],
+  [
+    "Drifter Wolf",
+    "Rusty Elk"
+  ],
+  [
+    "Turquoise Finch",
+    "Ember Heron"
+  ],
+  [
+    "Shadow Finch",
+    "Quiet Jackal"
+  ],
+  [
+    "Silver Finch",
+    "Lantern Bear"
+  ],
+  [
+    "Compass Trout",
+    "Sycamore Owl"
+  ],
+  [
+    "Amber Eagle",
+    "Clever Eagle"
+  ],
+  [
+    "Lucky Coyote",
+    "Silver Wolf"
+  ],
+  [
+    "Gentle Badger",
+    "Sunny Magpie"
+  ],
+  [
+    "Dusty Salmon",
+    "Sunny Bison"
+  ],
+  [
+    "Mesa Owl",
+    "Juniper Fox"
+  ]
+];
+
+const REGIONS = [
+  {
+    "name": "The Thrill of the Chase",
+    "start": 0
+  },
+  {
+    "name": "Too Far to Walk",
+    "start": 8
+  },
+  {
+    "name": "Once Upon a While",
+    "start": 16
+  },
+  {
+    "name": "The Secrets of San Lazaro",
+    "start": 24
+  }
+];
+
+const RKEY=["thrill","tftw","ouaw","secrets"];
+function banner(name){const i=REGIONS.findIndex(r=>r.name===name);if(i<0)return `<h2>${e(name)}</h2>`;const k=RKEY[i];return `<div class="rb" style="--bd:url(img/bg_${k}.jpg)"><img src="img/cover_${k}.jpg" alt=""><span>${e(name)}</span></div>`}
+const STRIP=`<div class="strip">${RKEY.map(k=>`<img src="img/cover_${k}.jpg" alt="">`).join('')}</div>`;
+const KEY="tw-haiku-practice-mobile-v1";
+const RN=["Round of 64","Round of 32","Sweet 16","Elite 8","Final Four","Championship"];
+const SIZES=[32,16,8,4,2,1];
+let W={};try{W=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let tab=0,cur=null;
+function e(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function pair(r,n){if(r===0)return ROUND1[n];return[W[(r-1)+"-"+(2*n)]||null,W[(r-1)+"-"+(2*n+1)]||null]}
+function setW(r,n,a){const id=r+"-"+n;if(W[id]===a)return;const old=W[id];W[id]=a;
+ // clear downstream picks that used the old winner
+ let rr=r,nn=n,o=old;while(o&&rr<5){rr++;nn=Math.floor(nn/2);const k=rr+"-"+nn;if(W[k]===o){delete W[k]}else break}
+ localStorage.setItem(KEY,JSON.stringify(W));render()}
+function regionOf(r,n){if(r>3)return null;const per=SIZES[r]/4;return REGIONS[Math.floor(n/per)].name}
+function render(){
+ document.getElementById('tabs').innerHTML=RN.map((x,i)=>`<button class="${i===tab?'on':''}" onclick="tab=${i};render();scrollTo(0,0)">${x}</button>`).join('');
+ let h='',last=null;
+ for(let n=0;n<SIZES[tab];n++){const reg=regionOf(tab,n);if(reg!==last){h+=reg?banner(reg):`<h2>${e(tab===4?"Final Four":"Championship")}</h2>${STRIP}`;last=reg}
+  const [a,b]=pair(tab,n),w=W[tab+"-"+n];
+  const row=x=>!x?`<div class="row tbd">TBD</div>`:`<div class="row ${w?(w===x?'w':'l'):''}">${e(x)}</div>`;
+  h+=`<div class="card" onclick="openS(${tab},${n})"><div class="num">Match ${n+1}</div>${row(a)}${row(b)}</div>`}
+ if(tab===5&&W["5-0"])h+=`<div class="champ">🏆<br>${e(W["5-0"])}</div>`;
+ h+=`<button class="reset" onclick="if(confirm('Reset all picks?')){W={};localStorage.removeItem(KEY);render()}">Reset picks</button>`;
+ document.getElementById('main').innerHTML=h}
+function hk(x,r,n,w){const d=ENTRIES[x]||{};const lines=(d.lines||["Haiku coming soon"]).map(e).join('<br>');
+ return `<div class="h ${w===x?'win':''}"><div class="n">${e(x)}</div>${d.title?`<div class="t">"${e(d.title)}"</div>`:''}<p>${lines}</p><button onclick='setW(${r},${n},${JSON.stringify(x)});openS(${r},${n})'>${w===x?'Winner ✓':'Pick as winner'}</button></div>`}
+function openS(r,n){const [a,b]=pair(r,n);if(!a||!b)return;const w=W[r+"-"+n];
+ document.getElementById('panel').innerHTML=`<div class="vs">${RN[r].toUpperCase()} · MATCH ${n+1}</div>${hk(a,r,n,w)}<div class="vs">VS</div>${hk(b,r,n,w)}<button class="close" onclick="closeS()">Close</button>`;
+ document.getElementById('sheet').classList.add('on')}
+function closeS(){document.getElementById('sheet').classList.remove('on')}
+render();if(location.hash==="#t"){openS(0,1)}
+</script></body></html>

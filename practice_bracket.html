@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treasure Warriors Haiku Tournament</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+
+:root {
+  --bg: #100e0c;
+  --bg-2: #161310;
+  --bg-slot: #1c1814;
+  --bg-slot-hover: #272118;
+  --bg-winner: #2a2314;
+  --gold: #d4af6a;
+  --gold-bright: #f3d990;
+  --gold-dim: #8a7040;
+  --line: #7a6238;
+  --parchment: #f0e2c4;
+  --parchment-dim: #c4b394;
+  --turquoise: #3eb5a8;
+  --turquoise-dim: #2a7a73;
+  --muted: #6b6256;
+  --danger: #c4a07a;
+  --font-display: "Cinzel", "Times New Roman", serif;
+  --font-poem: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Source Sans 3", "Source Sans Pro", "Segoe UI", sans-serif;
+  --slot-h: 24px;
+  --slot-w: 152px;
+  --conn-w: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: #0b0a08;
+  color: var(--parchment);
+  font-family: var(--font-ui);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 52%, rgba(62, 181, 168, 0.045), transparent 70%),
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(212, 175, 106, 0.08), transparent 50%),
+    linear-gradient(180deg, #14110e 0%, #100e0c 40%, #0d0b09 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #2a2418;
+}
+
+#stage::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(212, 175, 106, 0.18);
+  z-index: 1;
+}
+
+header.top {
+  position: relative;
+  z-index: 3;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.28);
+}
+
+header.top h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(212, 175, 106, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+header.top h1 .orn {
+  display: inline-block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(212, 175, 106, 0.25);
+  flex-shrink: 0;
+}
+
+#reset {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 1px solid rgba(212, 175, 106, 0.3);
+  color: var(--parchment-dim);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  z-index: 4;
+  opacity: 0.7;
+}
+#reset:hover { opacity: 1; border-color: var(--gold); color: var(--gold-bright); }
+#reset.warn {
+  opacity: 1;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.board {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 10px 16px 16px;
+  gap: 0;
+  user-select: none;
+}
+
+.rail {
+  width: 50px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+}
+.rail .rlabel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 0;
+  min-height: 0;
+}
+.rail .rtext {
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gold);
+  opacity: 0.95;
+  text-shadow: 0 0 8px #100e0c, 0 0 10px #100e0c, 0 0 14px #100e0c;
+}
+.rail.left .rtext { transform: rotate(180deg); }
+.rail .rmedal {
+  width: 34px;
+  height: auto;
+  display: block;
+  padding: 2px;
+  background: #2a2314;
+  border: 1px solid rgba(212, 175, 106, 0.55);
+  border-radius: 2px;
+  filter: sepia(0.35) saturate(0.7) brightness(0.9);
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+
+.side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.region {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.region + .region {
+  border-top: 1px solid rgba(212, 175, 106, 0.16);
+}
+
+/* themed book-art backdrop: faint, tinted, feathered at the edges */
+.region::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bd) center / cover no-repeat;
+  opacity: 0.30;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 62% 78% at var(--mx, 35%) 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 78% at var(--mx, 35%) 50%, #000 30%, transparent 100%);
+}
+.side#side-right .region::before { --mx: 65%; }
+.region[data-theme="thrill"]  { --bd: url("img/bg_thrill.jpg"); }
+.region[data-theme="tftw"]    { --bd: url("img/bg_tftw.jpg"); }
+.region[data-theme="ouaw"]    { --bd: url("img/bg_ouaw.jpg"); }
+.region[data-theme="secrets"] { --bd: url("img/bg_secrets.jpg"); }
+
+.region-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.region-body.rtl {
+  flex-direction: row-reverse;
+}
+
+.round-col {
+  width: var(--slot-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.conn-col {
+  width: var(--conn-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.conn-group {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+.joint {
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  border-right: 2px solid var(--line);
+  border-left: none;
+  opacity: 1;
+}
+.joint.rtl {
+  border-right: none;
+  border-left: 2px solid var(--line);
+}
+
+.match {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  padding: 2px 0;
+}
+
+.match.ready { cursor: pointer; }
+
+.match-card {
+  border: 1px solid #3a3228;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--bg-slot);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.35);
+}
+
+.match.ready:hover .match-card,
+.match:focus-visible .match-card {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(212, 175, 106, 0.35), 0 0 12px rgba(212, 175, 106, 0.12);
+}
+
+.match:focus { outline: none; }
+
+.slot {
+  height: var(--slot-h);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  position: relative;
+}
+
+.slot + .slot {
+  border-top: 1px solid #2c2720;
+}
+
+.slot-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--parchment);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  line-height: 1;
+}
+
+.region-body.rtl .slot {
+  justify-content: flex-end;
+}
+.region-body.rtl .slot-name {
+  text-align: right;
+}
+
+.slot.tbd .slot-name {
+  color: var(--muted);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.slot.winner {
+  background: var(--bg-winner);
+}
+
+.slot.winner .slot-name {
+  color: var(--gold-bright);
+}
+
+.slot.winner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--gold);
+}
+
+.region-body.rtl .slot.winner::before {
+  left: auto;
+  right: 0;
+}
+
+/* short hook from match center to connector column */
+.match.hook-right::after,
+.match.hook-left::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 2px;
+  background: var(--line);
+  opacity: 1;
+}
+.match.hook-right::after { right: -8px; }
+.match.hook-left::after { left: -8px; }
+
+/* The e8 column still needs a hook into the finals */
+.round-col.e8 { width: calc(var(--slot-w) + 10px); }
+.region-body:not(.rtl) .round-col.e8 { padding-right: 10px; }
+.region-body.rtl .round-col.e8 { padding-left: 10px; }
+
+.finals {
+  width: 520px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100%;
+  padding: 0 2px;
+}
+
+.finals { position: relative; }
+.cover-strip {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  z-index: 2;
+  pointer-events: none;
+}
+.cover-strip img {
+  width: 66px;
+  height: auto;
+  display: block;
+  padding: 3px;
+  background: #2a2314;
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  border-radius: 2px;
+  filter: sepia(0.35) saturate(0.7) brightness(0.88);
+  opacity: 0.85;
+}
+.cover-strip-label {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.span-conn, .champ-conn {
+  position: relative;
+  flex-shrink: 0;
+}
+.span-conn { width: 22px; }
+.champ-conn { width: 18px; }
+
+.span-joint {
+  position: absolute;
+  top: 25%;
+  height: 50%;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  opacity: 1;
+}
+.span-joint.left {
+  border-right: 2px solid var(--line);
+  border-left: none;
+}
+.span-joint.right {
+  border-left: 2px solid var(--line);
+  border-right: none;
+}
+
+.champ-joint {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 2px solid var(--line);
+  opacity: 1;
+}
+
+.ff-col {
+  width: 150px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ff-col .match {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.champ-col {
+  width: 200px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.champ-heading {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: center;
+}
+
+.champ-col .match {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.plaque {
+  text-align: center;
+  padding: 12px 10px 14px;
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  background:
+    linear-gradient(180deg, rgba(212, 175, 106, 0.08), rgba(16, 14, 12, 0.4));
+  box-shadow: 0 0 24px rgba(212, 175, 106, 0.08), inset 0 0 0 1px rgba(212, 175, 106, 0.08);
+  cursor: default;
+}
+.plaque.ready { cursor: pointer; }
+.plaque.ready:hover {
+  border-color: var(--gold-bright);
+}
+
+.plaque-label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--turquoise);
+  margin-bottom: 6px;
+}
+
+.plaque-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--gold-bright);
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  min-height: 1.25em;
+}
+.plaque-name.empty {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+/* ===== Modal ===== */
+#modal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 5, 4, 0.78);
+  backdrop-filter: blur(4px);
+}
+#modal.open { display: flex; }
+
+.modal-card {
+  position: relative;
+  width: 1480px;
+  max-width: calc(100% - 80px);
+  min-height: 520px;
+  background:
+    radial-gradient(ellipse 80% 80% at 50% 0%, rgba(212, 175, 106, 0.07), transparent 55%),
+    #161310;
+  border: 1px solid var(--gold-dim);
+  box-shadow: 0 20px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(212, 175, 106, 0.15);
+  padding: 48px 40px 40px;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--gold);
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  opacity: 0.85;
+}
+.modal-close:hover { color: var(--gold-bright); opacity: 1; }
+
+.poem-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 36px 6px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  position: relative;
+}
+.poem-pane.winner-pane {
+  background: rgba(212, 175, 106, 0.06);
+  border-color: rgba(212, 175, 106, 0.28);
+}
+
+.poem-alias {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  color: var(--gold);
+}
+.poem-alias:hover { color: var(--gold-bright); text-shadow: 0 0 16px rgba(212, 175, 106, 0.35); }
+
+.poem-title {
+  font-family: var(--font-poem);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--turquoise);
+  margin-bottom: 24px;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.poem-title.hidden { visibility: hidden; }
+
+.poem-lines {
+  font-family: var(--font-poem);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--parchment);
+  text-align: center;
+  margin-bottom: 28px;
+}
+.poem-lines .pending {
+  font-style: italic;
+  color: var(--parchment-dim);
+  font-size: 28px;
+}
+
+.advance-btn {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid var(--gold-dim);
+  padding: 11px 26px;
+  cursor: pointer;
+  border-radius: 1px;
+}
+.advance-btn:hover {
+  background: var(--gold);
+  color: #1a140c;
+  border-color: var(--gold);
+}
+.advance-btn.is-winner {
+  background: rgba(212, 175, 106, 0.15);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.vs-col {
+  width: 90px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.vs-col::before,
+.vs-col::after {
+  content: "";
+  width: 1px;
+  flex: 1;
+  background: linear-gradient(180deg, transparent, var(--gold-dim), transparent);
+  margin: 8px 0;
+}
+.vs-mark {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.2em;
+  color: var(--turquoise);
+  text-transform: uppercase;
+}
+
+.flash {
+  animation: flash-in 0.55s ease;
+}
+@keyframes flash-in {
+  0% { box-shadow: 0 0 0 0 rgba(212, 175, 106, 0.0); }
+  35% { box-shadow: 0 0 16px 2px rgba(212, 175, 106, 0.55); }
+  100% { box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+}
+
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <header class="top">
+      <h1><span class="orn">&Omega;</span> Treasure Warriors Haiku Tournament <span class="orn">&Omega;</span></h1>
+      <button type="button" id="reset" title="Clear all winners">Reset bracket</button>
+    </header>
+    <div class="board">
+      <div class="rail left">
+        <div class="rlabel"><img class="rmedal" src="img/cover_thrill.jpg" alt="" /><span class="rtext">The Thrill of the Chase</span></div>
+        <div class="rlabel"><img class="rmedal" src="img/cover_tftw.jpg" alt="" /><span class="rtext">Too Far to Walk</span></div>
+      </div>
+      <div class="side" id="side-left"></div>
+      <div class="finals">
+        <div class="span-conn"><div class="span-joint left"></div></div>
+        <div class="ff-col" id="ff-0-host"></div>
+        <div class="champ-conn"><div class="champ-joint"></div></div>
+        <div class="champ-col">
+          <div class="champ-heading">Championship</div>
+          <div id="champ-host"></div>
+          <div class="plaque" id="champion-plaque">
+            <div class="plaque-label">Champion</div>
+            <div class="plaque-name empty" id="champion-name">TBD</div>
+          </div>
+        </div>
+        <div class="champ-conn"><div class="champ-joint"></div></div>
+        <div class="ff-col" id="ff-1-host"></div>
+        <div class="span-conn"><div class="span-joint right"></div></div>
+        <div class="cover-strip">
+          <img src="img/cover_thrill.jpg" alt="" /><img src="img/cover_tftw.jpg" alt="" /><img src="img/cover_ouaw.jpg" alt="" /><img src="img/cover_secrets.jpg" alt="" />
+        </div>
+        <div class="cover-strip-label">Four books by Forrest Fenn</div>
+      </div>
+      <div class="side" id="side-right"></div>
+      <div class="rail right">
+        <div class="rlabel"><img class="rmedal" src="img/cover_ouaw.jpg" alt="" /><span class="rtext">Once Upon a While</span></div>
+        <div class="rlabel"><img class="rmedal" src="img/cover_secrets.jpg" alt="" /><span class="rtext">The Secrets of San Lazaro</span></div>
+      </div>
+    </div>
+    <div id="modal" role="dialog" aria-modal="true" aria-label="Matchup">
+      <div class="modal-card">
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+        <div class="poem-pane" id="pane-a">
+          <button type="button" class="poem-alias">Alias</button>
+          <div class="poem-title hidden">&nbsp;</div>
+          <div class="poem-lines"></div>
+          <button type="button" class="advance-btn" id="adv-a">Advance</button>
+        </div>
+        <div class="vs-col"><div class="vs-mark">VS</div></div>
+        <div class="poem-pane" id="pane-b">
+          <button type="button" class="poem-alias">Alias</button>
+          <div class="poem-title hidden">&nbsp;</div>
+          <div class="poem-lines"></div>
+          <button type="button" class="advance-btn" id="adv-b">Advance</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+/* ============================================================
+   TOURNAMENT DATA
+   Edit an entry's lines (and optional title) below.
+   Later-round slots fill automatically as winners advance.
+   ============================================================ */
+const ENTRIES = {
+  "Amber Eagle": {
+    "title": null,
+    "lines": [
+      "FF hid a trove -",
+      "Many people went crazy-",
+      "Love was the cure all."
+    ]
+  },
+  "Canyon Finch": {
+    "title": null,
+    "lines": [
+      "Just off the main road,",
+      "Look toward the quiet edge,",
+      "Find the flint you seek."
+    ]
+  },
+  "Canyon Salmon": {
+    "title": null,
+    "lines": [
+      "I've flown high and low",
+      "Can't see Forrest through the trees",
+      "Teeth of Rockies smile"
+    ]
+  },
+  "Clever Eagle": {
+    "title": null,
+    "lines": [
+      "Keep calm, treasure one",
+      "And dig with the ones you love",
+      "Fenn's chase never ends"
+    ]
+  },
+  "Cobalt Badger": {
+    "title": null,
+    "lines": [
+      "Lost my spot today—",
+      "Where did I press that signed leaf",
+      "Inside Fenn's old book?"
+    ]
+  },
+  "Compass Trout": {
+    "title": null,
+    "lines": [
+      "Where the rivers bend",
+      "Through the valley of Bison",
+      "His spirit still roams"
+    ]
+  },
+  "Coyote Moose": {
+    "title": null,
+    "lines": [
+      "Fisherman, or fish?",
+      "Seeker, or most precious prey?",
+      "Only the Judge knows."
+    ]
+  },
+  "Crimson Otter": {
+    "title": null,
+    "lines": [
+      "Hello Ben Knapple,",
+      "I am deeply closeted,",
+      "My name is Allen"
+    ]
+  },
+  "Drifter Bobcat": {
+    "title": null,
+    "lines": [
+      "Sparkle in your eyes",
+      "Mysterious man's warm smile",
+      "Flame of adventure"
+    ]
+  },
+  "Drifter Wolf": {
+    "title": null,
+    "lines": [
+      "The lives he carried",
+      "across his wars for us. May",
+      "his ghosts tarry scant."
+    ]
+  },
+  "Dusty Beaver": {
+    "title": null,
+    "lines": [
+      "Hands of time through Blue.",
+      "Parchment, quill, candlelight's glow.",
+      "Content memories."
+    ]
+  },
+  "Dusty Salmon": {
+    "title": null,
+    "lines": [
+      "Wonka is reborn",
+      "In an unfamiliar guise",
+      "A silver haired rogue"
+    ]
+  },
+  "Ember Heron": {
+    "title": null,
+    "lines": [
+      "A lie dressed as truth",
+      "Tall tales add a little height",
+      "But Time squares the score"
+    ]
+  },
+  "Frosty Eagle": {
+    "title": null,
+    "lines": [
+      "Put in at Brown's home",
+      "Crossing the creek to find Blaze",
+      "Your quest has begun"
+    ]
+  },
+  "Frosty Wolf": {
+    "title": null,
+    "lines": [
+      "Nature's fleeting light—",
+      "Will-o'-the-wisps will quiver.",
+      "Alas, I am yours."
+    ]
+  },
+  "Gentle Badger": {
+    "title": null,
+    "lines": [
+      "The oak fell at last,",
+      "plunging through lush canopy;",
+      "acorns wait for spring"
+    ]
+  },
+  "Granite Badger": {
+    "title": null,
+    "lines": [
+      "Memories of old",
+      "Suspended in time and space;",
+      "Embers of his love."
+    ]
+  },
+  "Granite Bison": {
+    "title": null,
+    "lines": [
+      "Must Write a Haiku",
+      "Probably about Treasure",
+      "It's All I Think Of"
+    ]
+  },
+  "Hidden Finch": {
+    "title": null,
+    "lines": [
+      "Forrest fills the chest",
+      "Mario searches the canyon",
+      "Blaze watches the gold"
+    ]
+  },
+  "Hidden Stag": {
+    "title": null,
+    "lines": [
+      "Within thought of past",
+      "And promise for the future",
+      "The Forrest still grows"
+    ]
+  },
+  "Humble Fox": {
+    "title": null,
+    "lines": [
+      "Sudden silence fell",
+      "Still his spirit lives with us",
+      "Till time itself ends"
+    ]
+  },
+  "Ivory Bison": {
+    "title": null,
+    "lines": [
+      "Hidden paths unfold,",
+      "New horizons meet the eye-",
+      "Wonder wakes the mind."
+    ]
+  },
+  "Jade Cougar": {
+    "title": null,
+    "lines": [
+      "Forrest flew through life",
+      "Some say he jumped from two planes",
+      "He said, \"Hahaha!\""
+    ]
+  },
+  "Jade Heron": {
+    "title": null,
+    "lines": [
+      "Gone, not forgotten",
+      "Forrest Fenn lives on in us",
+      "We are his shadow"
+    ]
+  },
+  "Lantern Bear": {
+    "title": null,
+    "lines": [
+      "Arrow in the dust",
+      "Points to a soul reflection",
+      "Of Mercy and Grace"
+    ]
+  },
+  "Lantern Finch": {
+    "title": null,
+    "lines": [
+      "captivated by",
+      "twenty four lines of challenge,",
+      "forest is the muse"
+    ]
+  },
+  "Lonely Lynx": {
+    "title": null,
+    "lines": [
+      "Wings folded at last,",
+      "River stones and fading light,",
+      "Tackle box latched shut."
+    ]
+  },
+  "Lucky Coyote": {
+    "title": null,
+    "lines": [
+      "Warms you with a smile",
+      "Little dog upon his lap",
+      "Sparkle in his eye"
+    ]
+  },
+  "Mesa Bison": {
+    "title": null,
+    "lines": [
+      "City lights below -",
+      "Many parts, sum of the hole",
+      "Adobe / abode"
+    ]
+  },
+  "Mesa Jackal": {
+    "title": null,
+    "lines": [
+      "Who's the Maverick,",
+      "Why Forrest Fenn is of course,",
+      "He knew DBC"
+    ]
+  },
+  "Mesa Owl": {
+    "title": null,
+    "lines": [
+      "Forrest Fenn, the Rake",
+      "He wanted to be your friend",
+      "You could not resist"
+    ]
+  },
+  "Midnight Cougar": {
+    "title": null,
+    "lines": [
+      "The thrill of the chase",
+      "Love revealed in the jungle",
+      "Fenn's Magnum Opus"
+    ]
+  },
+  "Misty Trout": {
+    "title": null,
+    "lines": [
+      "Hi Jack, you found me,",
+      "I HiJacked Flight 305,",
+      "I am DBC."
+    ]
+  },
+  "Nomad Bobcat": {
+    "title": null,
+    "lines": [
+      "I have gone alone",
+      "A shadow falls from the clouds",
+      "Warm waters run cold"
+    ]
+  },
+  "Pebble Hawk": {
+    "title": null,
+    "lines": [
+      "The knight rides at night",
+      "O madam' I'm Adam O",
+      "The king in tight threads"
+    ]
+  },
+  "Quiet Jackal": {
+    "title": null,
+    "lines": [
+      "The stars light the sky",
+      "Fenn's footsteps fade into time",
+      "Whispers through the pines"
+    ]
+  },
+  "Rambling Bear": {
+    "title": null,
+    "lines": [
+      "Below home of Brown",
+      "The canyon kept his secret",
+      "Now it keeps him too"
+    ]
+  },
+  "Ranger Elk": {
+    "title": null,
+    "lines": [
+      "Small point uncovered.",
+      "The past comes alive again.",
+      "And a boy will dream"
+    ]
+  },
+  "Rusty Elk": {
+    "title": null,
+    "lines": [
+      "Felled from foreign skies",
+      "Tale of Fenn left like litter",
+      "It is time for rest"
+    ]
+  },
+  "Saddle Salmon": {
+    "title": null,
+    "lines": [
+      "The trees beckon Fenn",
+      "Putting down his load he sits",
+      "Forrest's Forest is for rests."
+    ]
+  },
+  "Scarlet Bobcat": {
+    "title": null,
+    "lines": [
+      "Hard time on the trail",
+      "Visions seen from up above",
+      "The end draws near now"
+    ]
+  },
+  "Scarlet Cougar": {
+    "title": null,
+    "lines": [
+      "As a lad I Dreamt",
+      "A dream of gold loot to hunt",
+      "yet to be that day."
+    ]
+  },
+  "Scarlet Moose": {
+    "title": null,
+    "lines": [
+      "Purple mountain streams",
+      "Restful leaves in starlit dreams",
+      "Home, forever peace"
+    ]
+  },
+  "Scarlet Wren": {
+    "title": null,
+    "lines": [
+      "We miss your bold voice",
+      "Keen words keep our laughter free",
+      "Your joy still lives on"
+    ]
+  },
+  "Shadow Finch": {
+    "title": null,
+    "lines": [
+      "son, brother, angler,",
+      "pilot, explorer, husband,",
+      "father, grandpa--Fenn."
+    ]
+  },
+  "Silver Finch": {
+    "title": null,
+    "lines": [
+      "Please tell your father",
+      "Who one time called me a fraud",
+      "He spelled Dan all wrong"
+    ]
+  },
+  "Silver Ram": {
+    "title": null,
+    "lines": [
+      "Life is art outside.",
+      "Mountains rivers earth and sky.",
+      "Where I chose to die."
+    ]
+  },
+  "Silver Wolf": {
+    "title": null,
+    "lines": [
+      "Digging up the past,",
+      "Finding the turquoise blue beads.",
+      "That My Grandson Wears."
+    ]
+  },
+  "Stormy Coyote": {
+    "title": null,
+    "lines": [
+      "Leaned back against her",
+      "My lunchmeat sandwich and milk",
+      "It wasn't the same"
+    ]
+  },
+  "Sunny Bison": {
+    "title": null,
+    "lines": [
+      "Wispy clouds blue skies",
+      "Peaceful scenes abound untold",
+      "Windy throne reknown"
+    ]
+  },
+  "Sunny Coyote": {
+    "title": null,
+    "lines": [
+      "eight buried bronze bells",
+      "each with a story to tell",
+      "it aint over yet"
+    ]
+  },
+  "Sunny Magpie": {
+    "title": null,
+    "lines": [
+      "Remember the place?",
+      "The garden by the waters,",
+      "North winds bring the peace."
+    ]
+  },
+  "Sunny Wren": {
+    "title": null,
+    "lines": [
+      "Young lad casts a line",
+      "Flying high, married to time",
+      "There he is, -"
+    ]
+  },
+  "Turquoise Finch": {
+    "title": null,
+    "lines": [
+      "Hooked by history",
+      "Exploration through all times",
+      "Forge your life, not mine"
+    ]
+  },
+  "Wandering Magpie": {
+    "title": null,
+    "lines": [
+      "Lines drawn in the pines,",
+      "Where warm waters halt their flow,",
+      "Mountains keep his word."
+    ]
+  },
+  "Wandering Trout": {
+    "title": null,
+    "lines": [
+      "Who is Forrest Fenn?",
+      "Is he who they think he is?",
+      "Skippy wouldn't tell."
+    ]
+  },
+  "Aspen Heron": { "title": null, "lines": ["I hiked all day long", "looking for the chest of gold", "just found a beer can"] },
+  "Juniper Fox": { "title": null, "lines": ["Enlightened Our Lives-", "Gave \u201cThe Chase\u201d, Now Shines In\u2026", "Canopy Of Stars"] },
+  "Cottonwood Hawk": { "title": null, "lines": ["where warm waters halt", "I still dont know what that means", "maybe nobody"] },
+  "Ponderosa Elk": { "title": null, "lines": ["the blaze is a rock", "or maybe its a tree mark", "or an owl I guess"] },
+  "Spruce Otter": { "title": null, "lines": ["Forrest hid a box", "somewhere up in the mountains", "I wish I knew where"] },
+  "Pinyon Wren": { "title": null, "lines": ["bronze box full of gold", "Forrest Fenn was a smart guy", "he sure fooled us all"] },
+  "Hemlock Lynx": { "title": null, "lines": ["my wife thinks Im nuts", "I drove to Santa Fe twice", "she might be right tho"] },
+  "Sycamore Owl": { "title": null, "lines": ["too far to walk now", "heavy loads and water high", "I forgot my snacks"] }
+};
+
+const ROUND1 = [
+  [
+    "Rambling Bear",
+    "Scarlet Bobcat"
+  ],
+  [
+    "Canyon Salmon",
+    "Aspen Heron"
+  ],
+  [
+    "Coyote Moose",
+    "Drifter Bobcat"
+  ],
+  [
+    "Lantern Finch",
+    "Granite Badger"
+  ],
+  [
+    "Canyon Finch",
+    "Jade Heron"
+  ],
+  [
+    "Hidden Stag",
+    "Nomad Bobcat"
+  ],
+  [
+    "Sunny Wren",
+    "Sunny Coyote"
+  ],
+  [
+    "Wandering Trout",
+    "Spruce Otter"
+  ],
+  [
+    "Midnight Cougar",
+    "Cottonwood Hawk"
+  ],
+  [
+    "Mesa Jackal",
+    "Saddle Salmon"
+  ],
+  [
+    "Humble Fox",
+    "Ranger Elk"
+  ],
+  [
+    "Scarlet Moose",
+    "Hemlock Lynx"
+  ],
+  [
+    "Misty Trout",
+    "Ponderosa Elk"
+  ],
+  [
+    "Ivory Bison",
+    "Jade Cougar"
+  ],
+  [
+    "Pebble Hawk",
+    "Granite Bison"
+  ],
+  [
+    "Mesa Bison",
+    "Dusty Beaver"
+  ],
+  [
+    "Lonely Lynx",
+    "Crimson Otter"
+  ],
+  [
+    "Silver Ram",
+    "Frosty Wolf"
+  ],
+  [
+    "Scarlet Wren",
+    "Pinyon Wren"
+  ],
+  [
+    "Cobalt Badger",
+    "Scarlet Cougar"
+  ],
+  [
+    "Hidden Finch",
+    "Wandering Magpie"
+  ],
+  [
+    "Stormy Coyote",
+    "Frosty Eagle"
+  ],
+  [
+    "Drifter Wolf",
+    "Rusty Elk"
+  ],
+  [
+    "Turquoise Finch",
+    "Ember Heron"
+  ],
+  [
+    "Shadow Finch",
+    "Quiet Jackal"
+  ],
+  [
+    "Silver Finch",
+    "Lantern Bear"
+  ],
+  [
+    "Compass Trout",
+    "Sycamore Owl"
+  ],
+  [
+    "Amber Eagle",
+    "Clever Eagle"
+  ],
+  [
+    "Lucky Coyote",
+    "Silver Wolf"
+  ],
+  [
+    "Gentle Badger",
+    "Sunny Magpie"
+  ],
+  [
+    "Dusty Salmon",
+    "Sunny Bison"
+  ],
+  [
+    "Mesa Owl",
+    "Juniper Fox"
+  ]
+];
+
+const REGIONS = [
+  {
+    "name": "The Thrill of the Chase",
+    "start": 0
+  },
+  {
+    "name": "Too Far to Walk",
+    "start": 8
+  },
+  {
+    "name": "Once Upon a While",
+    "start": 16
+  },
+  {
+    "name": "The Secrets of San Lazaro",
+    "start": 24
+  }
+];
+
+
+const STORAGE_KEY = "tw-haiku-practice-v1";
+const ROUNDS = ["r64", "r32", "s16", "e8", "ff", "champ"];
+
+function parseId(id) {
+  if (id === "champ") return { round: "champ", n: 0 };
+  const i = id.lastIndexOf("-");
+  return { round: id.slice(0, i), n: +id.slice(i + 1) };
+}
+
+function matchId(round, n) {
+  return round === "champ" ? "champ" : `${round}-${n}`;
+}
+
+function nextPlacement(id) {
+  const { round, n } = parseId(id);
+  const i = ROUNDS.indexOf(round);
+  if (i < 0 || round === "champ") return null;
+  const nxt = ROUNDS[i + 1];
+  if (nxt === "champ") return { match: "champ", slot: n };
+  return { match: matchId(nxt, Math.floor(n / 2)), slot: n % 2 };
+}
+
+function priorRoundIds() {
+  const ids = [];
+  for (let n = 0; n < 32; n++) ids.push(`r64-${n}`);
+  for (let n = 0; n < 16; n++) ids.push(`r32-${n}`);
+  for (let n = 0; n < 8; n++) ids.push(`s16-${n}`);
+  for (let n = 0; n < 4; n++) ids.push(`e8-${n}`);
+  ids.push("ff-0", "ff-1", "champ");
+  return ids;
+}
+
+const ALL_IDS = priorRoundIds();
+const KNOWN = new Set(Object.keys(ENTRIES));
+
+let winners = {}; // matchId -> alias
+let slots = {};   // matchId -> [a, b]
+let openMatch = null;
+let resetArmed = false;
+let resetTimer = 0;
+
+function emptySlots() {
+  const s = {};
+  for (let n = 0; n < 32; n++) s[`r64-${n}`] = [ROUND1[n][0], ROUND1[n][1]];
+  for (const id of ALL_IDS) {
+    if (!s[id]) s[id] = [null, null];
+  }
+  return s;
+}
+
+function rebuildSlots() {
+  slots = emptySlots();
+  for (const id of ALL_IDS) {
+    const w = winners[id];
+    if (!w) continue;
+    const nxt = nextPlacement(id);
+    if (nxt) slots[nxt.match][nxt.slot] = w;
+  }
+}
+
+function loadState() {
+  winners = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    const src = data && data.winners ? data.winners : data;
+    for (const id of ALL_IDS) {
+      const w = src[id];
+      if (typeof w === "string" && KNOWN.has(w)) winners[id] = w;
+    }
+  } catch (err) {
+    winners = {};
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ winners }));
+  } catch (err) { /* ignore */ }
+}
+
+function clearFrom(matchId, oldName) {
+  if (winners[matchId] === oldName) delete winners[matchId];
+  const nxt = nextPlacement(matchId);
+  if (!nxt) return;
+  if (slots[nxt.match] && slots[nxt.match][nxt.slot] === oldName) {
+    slots[nxt.match][nxt.slot] = null;
+    clearFrom(nxt.match, oldName);
+  }
+}
+
+function setWinner(matchId, alias) {
+  const prev = winners[matchId];
+  if (prev === alias) {
+    saveState();
+    closeModal();
+    return;
+  }
+  winners[matchId] = alias;
+  const nxt = nextPlacement(matchId);
+  if (nxt) {
+    const old = slots[nxt.match][nxt.slot];
+    slots[nxt.match][nxt.slot] = alias;
+    if (old && old !== alias) clearFrom(nxt.match, old);
+  }
+  // rebuild to stay consistent after cascade
+  rebuildSlots();
+  // re-apply this assignment (rebuild already does it from winners)
+  saveState();
+  render();
+  const dest = nxt ? document.querySelector(`.match[data-id="${nxt.match}"] .match-card`) : document.getElementById("champion-plaque");
+  if (dest) {
+    dest.classList.remove("flash");
+    void dest.offsetWidth;
+    dest.classList.add("flash");
+  }
+  closeModal();
+}
+
+function getSlots(id) {
+  return slots[id] || [null, null];
+}
+
+function bothFilled(id) {
+  const [a, b] = getSlots(id);
+  return !!(a && b);
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function slotHtml(name, isWinner) {
+  const filled = !!name;
+  const cls = ["slot", filled ? "" : "tbd", isWinner ? "winner" : ""].filter(Boolean).join(" ");
+  return `<div class="${cls}"><span class="slot-name">${filled ? escapeHtml(name) : "TBD"}</span></div>`;
+}
+
+function matchInner(id) {
+  const [a, b] = getSlots(id);
+  const w = winners[id];
+  return `<div class="match-card">${slotHtml(a, w && w === a)}${slotHtml(b, w && w === b)}</div>`;
+}
+
+function makeMatch(id, hook) {
+  const el = document.createElement("div");
+  el.className = "match" + (hook ? " hook-" + hook : "");
+  el.dataset.id = id;
+  el.tabIndex = 0;
+  el.innerHTML = matchInner(id);
+  el.addEventListener("click", () => onMatchClick(id));
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onMatchClick(id);
+    }
+  });
+  return el;
+}
+
+function makeConnCol(count, rtl) {
+  const col = document.createElement("div");
+  col.className = "conn-col";
+  for (let i = 0; i < count; i++) {
+    const g = document.createElement("div");
+    g.className = "conn-group";
+    g.innerHTML = `<div class="joint${rtl ? " rtl" : ""}"></div>`;
+    col.appendChild(g);
+  }
+  return col;
+}
+
+function regionRange(regionIndex) {
+  // r64 matches for this region: start*1? REGIONS start is the r64 match offset (0,8,16,24)
+  const start = REGIONS[regionIndex].start; // 0,8,16,24 — these are match indexes of 8
+  return {
+    r64: [start, start + 8],
+    r32: [start / 2, start / 2 + 4],
+    s16: [start / 4, start / 4 + 2],
+    e8: [start / 8, start / 8 + 1],
+  };
+}
+
+function fillRoundCol(col, prefix, from, to, hook) {
+  for (let n = from; n < to; n++) {
+    col.appendChild(makeMatch(matchId(prefix, n), hook));
+  }
+}
+
+function buildRegion(regionIndex, rtl) {
+  const region = document.createElement("div");
+  region.className = "region";
+  region.dataset.theme = ["thrill", "tftw", "ouaw", "secrets"][regionIndex];
+  const body = document.createElement("div");
+  body.className = "region-body" + (rtl ? " rtl" : "");
+  const hookOut = rtl ? "left" : "right";
+  const range = regionRange(regionIndex);
+
+  const c64 = document.createElement("div");
+  c64.className = "round-col r64";
+  fillRoundCol(c64, "r64", range.r64[0], range.r64[1], hookOut);
+
+  const c32 = document.createElement("div");
+  c32.className = "round-col r32";
+  fillRoundCol(c32, "r32", range.r32[0], range.r32[1], hookOut);
+
+  const c16 = document.createElement("div");
+  c16.className = "round-col s16";
+  fillRoundCol(c16, "s16", range.s16[0], range.s16[1], hookOut);
+
+  const c8 = document.createElement("div");
+  c8.className = "round-col e8";
+  fillRoundCol(c8, "e8", range.e8[0], range.e8[1], hookOut);
+
+  body.appendChild(c64);
+  body.appendChild(makeConnCol(4, rtl));
+  body.appendChild(c32);
+  body.appendChild(makeConnCol(2, rtl));
+  body.appendChild(c16);
+  body.appendChild(makeConnCol(1, rtl));
+  body.appendChild(c8);
+
+  region.appendChild(body);
+  return region;
+}
+
+function buildBoard() {
+  const left = document.getElementById("side-left");
+  const right = document.getElementById("side-right");
+  left.innerHTML = "";
+  right.innerHTML = "";
+  left.appendChild(buildRegion(0, false));
+  left.appendChild(buildRegion(1, false));
+  right.appendChild(buildRegion(2, true));
+  right.appendChild(buildRegion(3, true));
+
+  const ff0 = document.getElementById("ff-0-host");
+  const ff1 = document.getElementById("ff-1-host");
+  const ch = document.getElementById("champ-host");
+  ff0.innerHTML = "";
+  ff1.innerHTML = "";
+  ch.innerHTML = "";
+  const m0 = makeMatch("ff-0", "right");
+  const m1 = makeMatch("ff-1", "left");
+  const mc = makeMatch("champ", null);
+  ff0.appendChild(m0);
+  ff1.appendChild(m1);
+  ch.appendChild(mc);
+}
+
+function render() {
+  document.querySelectorAll(".match[data-id]").forEach((el) => {
+    const id = el.dataset.id;
+    el.innerHTML = matchInner(id);
+    const ready = bothFilled(id);
+    el.classList.toggle("ready", ready);
+    if (ready) el.setAttribute("tabindex", "0");
+    else el.setAttribute("tabindex", "-1");
+  });
+  const champ = winners["champ"];
+  const plaque = document.getElementById("champion-plaque");
+  const nameEl = document.getElementById("champion-name");
+  if (champ) {
+    nameEl.textContent = champ;
+    nameEl.classList.remove("empty");
+    plaque.classList.add("ready");
+  } else {
+    nameEl.textContent = "TBD";
+    nameEl.classList.add("empty");
+    plaque.classList.toggle("ready", bothFilled("champ"));
+  }
+}
+
+function onMatchClick(id) {
+  if (!bothFilled(id)) return;
+  openModal(id);
+}
+
+function openModal(id) {
+  const [a, b] = getSlots(id);
+  if (!a || !b) return;
+  openMatch = id;
+  fillPane("pane-a", a);
+  fillPane("pane-b", b);
+  const w = winners[id];
+  document.getElementById("pane-a").classList.toggle("winner-pane", w === a);
+  document.getElementById("pane-b").classList.toggle("winner-pane", w === b);
+  document.getElementById("adv-a").classList.toggle("is-winner", w === a);
+  document.getElementById("adv-b").classList.toggle("is-winner", w === b);
+  document.getElementById("adv-a").textContent = w === a ? "Advanced" : "Advance";
+  document.getElementById("adv-b").textContent = w === b ? "Advanced" : "Advance";
+  document.getElementById("modal").classList.add("open");
+}
+
+function fillPane(paneId, alias) {
+  const pane = document.getElementById(paneId);
+  const entry = ENTRIES[alias] || { title: null, lines: [] };
+  pane.querySelector(".poem-alias").textContent = alias;
+  pane.querySelector(".poem-alias").dataset.alias = alias;
+  const titleEl = pane.querySelector(".poem-title");
+  if (entry.title) {
+    titleEl.textContent = entry.title;
+    titleEl.classList.remove("hidden");
+  } else {
+    titleEl.textContent = "\u00a0";
+    titleEl.classList.add("hidden");
+  }
+  const linesEl = pane.querySelector(".poem-lines");
+  const lines = entry.lines || [];
+  const pending = lines.length === 1 && lines[0] === "Haiku coming soon";
+  if (pending) {
+    linesEl.innerHTML = `<div class="pending">${escapeHtml(lines[0])}</div>`;
+  } else {
+    linesEl.innerHTML = lines.map((ln) => `<div>${escapeHtml(ln)}</div>`).join("");
+  }
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("open");
+  openMatch = null;
+}
+
+function advanceFromPane(which) {
+  if (!openMatch) return;
+  const alias = document.getElementById(which === "a" ? "pane-a" : "pane-b")
+    .querySelector(".poem-alias").dataset.alias;
+  if (alias) setWinner(openMatch, alias);
+}
+
+function fitStage() {
+  const stage = document.getElementById("stage");
+  const sc = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  const x = (window.innerWidth - 1920 * sc) / 2;
+  const y = (window.innerHeight - 1080 * sc) / 2;
+  stage.style.transform = `translate(${x}px, ${y}px) scale(${sc})`;
+}
+
+function armReset() {
+  const btn = document.getElementById("reset");
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.classList.add("warn");
+    btn.textContent = "Confirm reset";
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      resetArmed = false;
+      btn.classList.remove("warn");
+      btn.textContent = "Reset bracket";
+    }, 3000);
+    return;
+  }
+  winners = {};
+  rebuildSlots();
+  saveState();
+  render();
+  closeModal();
+  resetArmed = false;
+  btn.classList.remove("warn");
+  btn.textContent = "Reset bracket";
+}
+
+function init() {
+  loadState();
+  rebuildSlots();
+  buildBoard();
+  render();
+  fitStage();
+  window.addEventListener("resize", fitStage);
+
+  document.getElementById("reset").addEventListener("click", (e) => {
+    e.stopPropagation();
+    armReset();
+  });
+  document.getElementById("modal").addEventListener("click", (e) => {
+    if (e.target.id === "modal") closeModal();
+  });
+  document.getElementById("modal-close").addEventListener("click", closeModal);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && openMatch) closeModal();
+  });
+  document.getElementById("adv-a").addEventListener("click", () => advanceFromPane("a"));
+  document.getElementById("adv-b").addEventListener("click", () => advanceFromPane("b"));
+  document.querySelector("#pane-a .poem-alias").addEventListener("click", () => advanceFromPane("a"));
+  document.querySelector("#pane-b .poem-alias").addEventListener("click", () => advanceFromPane("b"));
+  document.getElementById("champion-plaque").addEventListener("click", () => {
+    if (bothFilled("champ")) openModal("champ");
+  });
+}
+
+document.addEventListener("DOMContentLoaded", init);
+
+  </script>
+</body>
+</html>
