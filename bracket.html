@@ -73,12 +73,21 @@ html, body {
 header.top {
   position: relative;
   z-index: 3;
-  height: 68px;
+  height: 80px;
   flex-shrink: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   border-bottom: 1px solid rgba(212, 175, 106, 0.28);
+}
+.status {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
 }
 
 header.top h1 {
@@ -361,6 +370,12 @@ header.top h1 .orn {
 .region-body.rtl .slot.winner::before {
   left: auto;
   right: 0;
+}
+
+.slot.loser .slot-name {
+  color: var(--muted);
+  font-weight: 500;
+  opacity: 0.7;
 }
 
 /* short hook from match center to connector column */
@@ -669,6 +684,29 @@ header.top h1 .orn {
   border-color: var(--gold);
   color: var(--gold-bright);
 }
+.advance-btn:disabled {
+  cursor: default;
+}
+.advance-btn:disabled:hover {
+  background: transparent;
+  color: var(--gold);
+  border-color: var(--gold-dim);
+}
+.advance-btn:disabled.is-winner:hover {
+  background: rgba(212, 175, 106, 0.15);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+.advance-btn:disabled:not(.is-winner) {
+  border-color: #4a3d28;
+  color: var(--muted);
+  opacity: 0.75;
+}
+.advance-btn:disabled:not(.is-winner):hover {
+  background: transparent;
+  border-color: #4a3d28;
+  color: var(--muted);
+}
 
 .vs-col {
   width: 90px;
@@ -710,7 +748,8 @@ header.top h1 .orn {
   <div id="stage">
     <header class="top">
       <h1><span class="orn">&Omega;</span> The Thrill of the Haiku <span class="orn">&Omega;</span></h1>
-      <button type="button" id="reset" title="Clear all winners">Reset bracket</button>
+      <p class="status">Round 1 results are in</p>
+      <button type="button" id="reset" title="Clear your picks from the Round of 32 on">Reset my picks</button>
     </header>
     <div class="board">
       <div class="rail left">
@@ -1379,6 +1418,42 @@ const REGIONS = [
 ];
 
 
+// Official Round 1 winners, in ROUND1 order. Locked on the live bracket.
+const OFFICIAL_R1 = [
+  "Rambling Bear",
+  "Canyon Salmon",
+  "Drifter Bobcat",
+  "Granite Badger",
+  "Jade Heron",
+  "Hidden Stag",
+  "Sunny Wren",
+  "Wandering Trout",
+  "Midnight Cougar",
+  "Mesa Jackal",
+  "Ranger Elk",
+  "Scarlet Moose",
+  "Misty Trout",
+  "Jade Cougar",
+  "Pebble Hawk",
+  "Dusty Beaver",
+  "Lonely Lynx",
+  "Silver Ram",
+  "Scarlet Wren",
+  "Cobalt Badger",
+  "Wandering Magpie",
+  "Stormy Coyote",
+  "Rusty Elk",
+  "Ember Heron",
+  "Quiet Jackal",
+  "Silver Finch",
+  "Compass Trout",
+  "Clever Eagle",
+  "Lucky Coyote",
+  "Gentle Badger",
+  "Dusty Salmon",
+  "Mesa Owl"
+];
+
 const STORAGE_KEY = "tw-haiku-bracket-v1";
 const ROUNDS = ["r64", "r32", "s16", "e8", "ff", "champ"];
 
@@ -1414,6 +1489,41 @@ function priorRoundIds() {
 const ALL_IDS = priorRoundIds();
 const KNOWN = new Set(Object.keys(ENTRIES));
 
+function isOfficialMatch(id) {
+  const { round, n } = parseId(id);
+  return round === "r64" && n >= 0 && n < OFFICIAL_R1.length;
+}
+
+function applyOfficialResults() {
+  for (let n = 0; n < OFFICIAL_R1.length; n++) {
+    const alias = OFFICIAL_R1[n];
+    const pair = ROUND1[n] || [];
+    if (pair.indexOf(alias) < 0) {
+      console.error("Official Round 1 winner is not in its match:", n, alias);
+      continue;
+    }
+    winners[`r64-${n}`] = alias;
+  }
+}
+
+function pruneInvalidWinners() {
+  let changed = true;
+  while (changed) {
+    changed = false;
+    rebuildSlots();
+    for (const id of ALL_IDS) {
+      if (isOfficialMatch(id)) continue;
+      const w = winners[id];
+      if (!w) continue;
+      const [a, b] = slots[id] || [null, null];
+      if (w !== a && w !== b) {
+        delete winners[id];
+        changed = true;
+      }
+    }
+  }
+}
+
 let winners = {}; // matchId -> alias
 let slots = {};   // matchId -> [a, b]
 let openMatch = null;
@@ -1443,16 +1553,19 @@ function loadState() {
   winners = {};
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    const src = data && data.winners ? data.winners : data;
-    for (const id of ALL_IDS) {
-      const w = src[id];
-      if (typeof w === "string" && KNOWN.has(w)) winners[id] = w;
+    if (raw) {
+      const data = JSON.parse(raw);
+      const src = data && data.winners ? data.winners : data;
+      for (const id of ALL_IDS) {
+        const w = src[id];
+        if (typeof w === "string" && KNOWN.has(w)) winners[id] = w;
+      }
     }
   } catch (err) {
     winners = {};
   }
+  applyOfficialResults();
+  pruneInvalidWinners();
 }
 
 function saveState() {
@@ -1472,6 +1585,10 @@ function clearFrom(matchId, oldName) {
 }
 
 function setWinner(matchId, alias) {
+  if (isOfficialMatch(matchId)) {
+    closeModal();
+    return;
+  }
   const prev = winners[matchId];
   if (prev === alias) {
     saveState();
@@ -1516,16 +1633,20 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-function slotHtml(name, isWinner) {
+function slotHtml(name, isWinner, hasResult) {
   const filled = !!name;
-  const cls = ["slot", filled ? "" : "tbd", isWinner ? "winner" : ""].filter(Boolean).join(" ");
+  const cls = [
+    "slot",
+    filled ? "" : "tbd",
+    isWinner ? "winner" : (hasResult && filled ? "loser" : "")
+  ].filter(Boolean).join(" ");
   return `<div class="${cls}"><span class="slot-name">${filled ? escapeHtml(name) : "TBD"}</span></div>`;
 }
 
 function matchInner(id) {
   const [a, b] = getSlots(id);
   const w = winners[id];
-  return `<div class="match-card">${slotHtml(a, w && w === a)}${slotHtml(b, w && w === b)}</div>`;
+  return `<div class="match-card">${slotHtml(a, w && w === a, !!w)}${slotHtml(b, w && w === b, !!w)}</div>`;
 }
 
 function makeMatch(id, hook) {
@@ -1671,10 +1792,17 @@ function openModal(id) {
   const w = winners[id];
   document.getElementById("pane-a").classList.toggle("winner-pane", w === a);
   document.getElementById("pane-b").classList.toggle("winner-pane", w === b);
+  const official = isOfficialMatch(id);
   document.getElementById("adv-a").classList.toggle("is-winner", w === a);
   document.getElementById("adv-b").classList.toggle("is-winner", w === b);
-  document.getElementById("adv-a").textContent = w === a ? "Advanced" : "Advance";
-  document.getElementById("adv-b").textContent = w === b ? "Advanced" : "Advance";
+  document.getElementById("adv-a").disabled = official;
+  document.getElementById("adv-b").disabled = official;
+  document.getElementById("adv-a").textContent = official
+    ? (w === a ? "Official winner" : "Eliminated")
+    : (w === a ? "Advanced" : "Advance");
+  document.getElementById("adv-b").textContent = official
+    ? (w === b ? "Official winner" : "Eliminated")
+    : (w === b ? "Advanced" : "Advance");
   document.getElementById("modal").classList.add("open");
 }
 
@@ -1708,6 +1836,7 @@ function closeModal() {
 
 function advanceFromPane(which) {
   if (!openMatch) return;
+  if (isOfficialMatch(openMatch)) return;
   const alias = document.getElementById(which === "a" ? "pane-a" : "pane-b")
     .querySelector(".poem-alias").dataset.alias;
   if (alias) setWinner(openMatch, alias);
@@ -1731,23 +1860,25 @@ function armReset() {
     resetTimer = setTimeout(() => {
       resetArmed = false;
       btn.classList.remove("warn");
-      btn.textContent = "Reset bracket";
+      btn.textContent = "Reset my picks";
     }, 3000);
     return;
   }
   winners = {};
+  applyOfficialResults();
   rebuildSlots();
   saveState();
   render();
   closeModal();
   resetArmed = false;
   btn.classList.remove("warn");
-  btn.textContent = "Reset bracket";
+  btn.textContent = "Reset my picks";
 }
 
 function init() {
   loadState();
   rebuildSlots();
+  saveState();
   buildBoard();
   render();
   fitStage();
