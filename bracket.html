@@ -748,7 +748,7 @@ header.top h1 .orn {
   <div id="stage">
     <header class="top">
       <h1><span class="orn">&Omega;</span> The Thrill of the Haiku <span class="orn">&Omega;</span></h1>
-      <p class="status">Round 1 results are in</p>
+      <p class="status">Round 2 &middot; Pick your winners</p>
       <button type="button" id="reset" title="Clear your picks from the Round of 32 on">Reset my picks</button>
     </header>
     <div class="board">
@@ -1454,7 +1454,266 @@ const OFFICIAL_R1 = [
   "Mesa Owl"
 ];
 
-const STORAGE_KEY = "tw-haiku-bracket-v1";
+const ROUND2_ENTRIES = {
+  "Rambling Bear": {
+    "title": null,
+    "lines": [
+      "He roamed the Rockies",
+      "She found her gold at the door",
+      "Two girls running in"
+    ]
+  },
+  "Canyon Salmon": {
+    "title": null,
+    "lines": [
+      "The snow starts to fall",
+      "Her eyes show the passing years",
+      "Her smile greets my heart"
+    ]
+  },
+  "Drifter Bobcat": {
+    "title": null,
+    "lines": [
+      "Elegance and grace",
+      "strong in faith and family,",
+      "eternal with Him."
+    ]
+  },
+  "Granite Badger": {
+    "title": null,
+    "lines": [
+      "By heavenly ode,",
+      "A protector in the sky;",
+      "His heart's sacred flame."
+    ]
+  },
+  "Jade Heron": {
+    "title": null,
+    "lines": [
+      "Patience of the saints.",
+      "Bedside at Forrests lowest.",
+      "That is what love is."
+    ]
+  },
+  "Hidden Stag": {
+    "title": null,
+    "lines": [
+      "Built upon the rock",
+      "The pineapple of his eye",
+      "Ever at fork's end"
+    ]
+  },
+  "Sunny Wren": {
+    "title": null,
+    "lines": [
+      "26 days passed",
+      "True love, sunsetted at last",
+      "Forever is ours"
+    ]
+  },
+  "Wandering Trout": {
+    "title": null,
+    "lines": [
+      "starling's song and dance",
+      "skylarking whirl, mid~night's gale",
+      "MagPie'd revelry"
+    ]
+  },
+  "Midnight Cougar": {
+    "title": null,
+    "lines": [
+      "Parachute not seen",
+      "Faith, love, and hope: always there,",
+      "Fenn's Amazing Grace"
+    ]
+  },
+  "Mesa Jackal": {
+    "title": null,
+    "lines": [
+      "Forrest was the face,",
+      "But Peggy ran the business,",
+      "She was the true rock"
+    ]
+  },
+  "Ranger Elk": {
+    "title": null,
+    "lines": [
+      "The fair seamstress weaves.",
+      "With silken thread, bound his heart.",
+      "A love eternal."
+    ]
+  },
+  "Scarlet Moose": {
+    "title": null,
+    "lines": [
+      "She, the tree, held ground",
+      "Grey patience outlasted gold",
+      "Now the sky holds both"
+    ]
+  },
+  "Misty Trout": {
+    "title": null,
+    "lines": [
+      "Closer than all gold",
+      "In her soul, his treasure slept",
+      "An ode - Omega"
+    ]
+  },
+  "Jade Cougar": {
+    "title": null,
+    "lines": [
+      "Her undying faith",
+      "When the raven called to flight",
+      "Gave him cause to stay"
+    ]
+  },
+  "Pebble Hawk": {
+    "title": null,
+    "lines": [
+      "Be averse to dust",
+      "Don't blue Jeans hold hands of time?",
+      "Clouded memories"
+    ]
+  },
+  "Dusty Beaver": {
+    "title": null,
+    "lines": [
+      "Sweet-scented bouquet.",
+      "Crimson roses, Baby's Breath.",
+      "Her pure elegance."
+    ]
+  },
+  "Lonely Lynx": {
+    "title": null,
+    "lines": [
+      "Unwavering grace,",
+      "Through the dark, she fueled his fire,",
+      "Giving wings to dreams."
+    ]
+  },
+  "Silver Ram": {
+    "title": null,
+    "lines": [
+      "Peggy's Paradise",
+      "Gators' home in Santa Fe",
+      "Elvis - Beowulf"
+    ]
+  },
+  "Scarlet Wren": {
+    "title": null,
+    "lines": [
+      "1 not to forget,",
+      "4 she holds the secrets, too",
+      "3 whispers she kept."
+    ]
+  },
+  "Cobalt Badger": {
+    "title": null,
+    "lines": [
+      "She pruned gilded lore,",
+      "Kept adobe's quiet core—",
+      "Truth still at the door."
+    ]
+  },
+  "Wandering Magpie": {
+    "title": null,
+    "lines": [
+      "Peggy and Forrest,",
+      "Elvis and Beowulf roam free,",
+      "Native antiques gleam."
+    ]
+  },
+  "Stormy Coyote": {
+    "title": null,
+    "lines": [
+      "I look to the sky",
+      "Forget the pain and the harm",
+      "Peg looks after me"
+    ]
+  },
+  "Rusty Elk": {
+    "title": null,
+    "lines": [
+      "Proctor of Forrest",
+      "All that the Maverick had left",
+      "Was owed to Peggy"
+    ]
+  },
+  "Ember Heron": {
+    "title": null,
+    "lines": [
+      "A Pearl, soft and bright",
+      "Her ferocity lit the night",
+      "Love's knot bound them tight"
+    ]
+  },
+  "Quiet Jackal": {
+    "title": null,
+    "lines": [
+      "Where the wild pines whisper",
+      "Peggy Jean, his treasured home",
+      "Still dancing through time"
+    ]
+  },
+  "Silver Finch": {
+    "title": null,
+    "lines": [
+      "Fake \"Modigliani\"",
+      "true story--per Peggy, it's",
+      "priceless, not phony"
+    ]
+  },
+  "Compass Trout": {
+    "title": null,
+    "lines": [
+      "The warmth of her hands",
+      "Her steady heart held them close",
+      "Peggy Jean Proctor"
+    ]
+  },
+  "Clever Eagle": {
+    "title": null,
+    "lines": [
+      "Peggy, guiding star",
+      "You lead me home through the dark",
+      "My love, forever"
+    ]
+  },
+  "Lucky Coyote": {
+    "title": null,
+    "lines": [
+      "Flower in the shade",
+      "Stands tall against jarring winds",
+      "Roots sturdy in rock"
+    ]
+  },
+  "Gentle Badger": {
+    "title": null,
+    "lines": [
+      "Peggy Jean Proctor",
+      "lay on the floor beside him:",
+      "Fenn, rock and mortar."
+    ]
+  },
+  "Dusty Salmon": {
+    "title": "The final flight",
+    "lines": [
+      "Death hides on the ground",
+      "My beloved waits at home",
+      "Will she wait in vain?"
+    ]
+  },
+  "Mesa Owl": {
+    "title": null,
+    "lines": [
+      "Peggy's grace and charm",
+      "Smoothed the way for Forrest Fenn",
+      "What more needs be said"
+    ]
+  }
+};
+
+const STORAGE_KEY = "tw-haiku-bracket-r2-v1";
 const ROUNDS = ["r64", "r32", "s16", "e8", "ff", "champ"];
 
 function parseId(id) {
@@ -1808,7 +2067,8 @@ function openModal(id) {
 
 function fillPane(paneId, alias) {
   const pane = document.getElementById(paneId);
-  const entry = ENTRIES[alias] || { title: null, lines: [] };
+  const r1 = openMatch ? parseId(openMatch).round === "r64" : true;
+  const entry = (r1 ? ENTRIES[alias] : (ROUND2_ENTRIES[alias] || ENTRIES[alias])) || { title: null, lines: [] };
   pane.querySelector(".poem-alias").textContent = alias;
   pane.querySelector(".poem-alias").dataset.alias = alias;
   const titleEl = pane.querySelector(".poem-title");

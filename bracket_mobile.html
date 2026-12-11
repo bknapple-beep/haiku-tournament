@@ -30,7 +30,7 @@ main{padding:10px 12px 40px}h2{color:#c9a35a;font-size:15px;letter-spacing:2px;t
 .vs{text-align:center;color:#8a7a5a;letter-spacing:3px}.close{width:100%;padding:12px;margin-top:6px;background:#2a231a;color:#cdbb95;border:0;border-radius:8px;font:15px Georgia}
 .reset{display:block;margin:30px auto 0;background:none;border:1px solid #4a3d28;color:#8a7a5a;padding:8px 14px;border-radius:6px;font:13px Georgia}
 </style></head><body>
-<header><h1><span class="om">&Omega;</span><span>THE THRILL<br>OF THE HAIKU</span><span class="om">&Omega;</span></h1><p class="status">Round 1 results are in</p><div class="tabs" id="tabs"></div></header>
+<header><h1><span class="om">&Omega;</span><span>THE THRILL<br>OF THE HAIKU</span><span class="om">&Omega;</span></h1><p class="status">Round 2 &middot; Pick your winners</p><div class="tabs" id="tabs"></div></header>
 <main id="main"></main>
 <div id="sheet" onclick="if(event.target===this)closeS()"><div class="panel" id="panel"></div></div>
 <script>
@@ -643,11 +643,269 @@ const REGIONS = [
   }
 ];
 
+const ROUND2_ENTRIES = {
+  "Rambling Bear": {
+    "title": null,
+    "lines": [
+      "He roamed the Rockies",
+      "She found her gold at the door",
+      "Two girls running in"
+    ]
+  },
+  "Canyon Salmon": {
+    "title": null,
+    "lines": [
+      "The snow starts to fall",
+      "Her eyes show the passing years",
+      "Her smile greets my heart"
+    ]
+  },
+  "Drifter Bobcat": {
+    "title": null,
+    "lines": [
+      "Elegance and grace",
+      "strong in faith and family,",
+      "eternal with Him."
+    ]
+  },
+  "Granite Badger": {
+    "title": null,
+    "lines": [
+      "By heavenly ode,",
+      "A protector in the sky;",
+      "His heart's sacred flame."
+    ]
+  },
+  "Jade Heron": {
+    "title": null,
+    "lines": [
+      "Patience of the saints.",
+      "Bedside at Forrests lowest.",
+      "That is what love is."
+    ]
+  },
+  "Hidden Stag": {
+    "title": null,
+    "lines": [
+      "Built upon the rock",
+      "The pineapple of his eye",
+      "Ever at fork's end"
+    ]
+  },
+  "Sunny Wren": {
+    "title": null,
+    "lines": [
+      "26 days passed",
+      "True love, sunsetted at last",
+      "Forever is ours"
+    ]
+  },
+  "Wandering Trout": {
+    "title": null,
+    "lines": [
+      "starling's song and dance",
+      "skylarking whirl, mid~night's gale",
+      "MagPie'd revelry"
+    ]
+  },
+  "Midnight Cougar": {
+    "title": null,
+    "lines": [
+      "Parachute not seen",
+      "Faith, love, and hope: always there,",
+      "Fenn's Amazing Grace"
+    ]
+  },
+  "Mesa Jackal": {
+    "title": null,
+    "lines": [
+      "Forrest was the face,",
+      "But Peggy ran the business,",
+      "She was the true rock"
+    ]
+  },
+  "Ranger Elk": {
+    "title": null,
+    "lines": [
+      "The fair seamstress weaves.",
+      "With silken thread, bound his heart.",
+      "A love eternal."
+    ]
+  },
+  "Scarlet Moose": {
+    "title": null,
+    "lines": [
+      "She, the tree, held ground",
+      "Grey patience outlasted gold",
+      "Now the sky holds both"
+    ]
+  },
+  "Misty Trout": {
+    "title": null,
+    "lines": [
+      "Closer than all gold",
+      "In her soul, his treasure slept",
+      "An ode - Omega"
+    ]
+  },
+  "Jade Cougar": {
+    "title": null,
+    "lines": [
+      "Her undying faith",
+      "When the raven called to flight",
+      "Gave him cause to stay"
+    ]
+  },
+  "Pebble Hawk": {
+    "title": null,
+    "lines": [
+      "Be averse to dust",
+      "Don't blue Jeans hold hands of time?",
+      "Clouded memories"
+    ]
+  },
+  "Dusty Beaver": {
+    "title": null,
+    "lines": [
+      "Sweet-scented bouquet.",
+      "Crimson roses, Baby's Breath.",
+      "Her pure elegance."
+    ]
+  },
+  "Lonely Lynx": {
+    "title": null,
+    "lines": [
+      "Unwavering grace,",
+      "Through the dark, she fueled his fire,",
+      "Giving wings to dreams."
+    ]
+  },
+  "Silver Ram": {
+    "title": null,
+    "lines": [
+      "Peggy's Paradise",
+      "Gators' home in Santa Fe",
+      "Elvis - Beowulf"
+    ]
+  },
+  "Scarlet Wren": {
+    "title": null,
+    "lines": [
+      "1 not to forget,",
+      "4 she holds the secrets, too",
+      "3 whispers she kept."
+    ]
+  },
+  "Cobalt Badger": {
+    "title": null,
+    "lines": [
+      "She pruned gilded lore,",
+      "Kept adobe's quiet core—",
+      "Truth still at the door."
+    ]
+  },
+  "Wandering Magpie": {
+    "title": null,
+    "lines": [
+      "Peggy and Forrest,",
+      "Elvis and Beowulf roam free,",
+      "Native antiques gleam."
+    ]
+  },
+  "Stormy Coyote": {
+    "title": null,
+    "lines": [
+      "I look to the sky",
+      "Forget the pain and the harm",
+      "Peg looks after me"
+    ]
+  },
+  "Rusty Elk": {
+    "title": null,
+    "lines": [
+      "Proctor of Forrest",
+      "All that the Maverick had left",
+      "Was owed to Peggy"
+    ]
+  },
+  "Ember Heron": {
+    "title": null,
+    "lines": [
+      "A Pearl, soft and bright",
+      "Her ferocity lit the night",
+      "Love's knot bound them tight"
+    ]
+  },
+  "Quiet Jackal": {
+    "title": null,
+    "lines": [
+      "Where the wild pines whisper",
+      "Peggy Jean, his treasured home",
+      "Still dancing through time"
+    ]
+  },
+  "Silver Finch": {
+    "title": null,
+    "lines": [
+      "Fake \"Modigliani\"",
+      "true story--per Peggy, it's",
+      "priceless, not phony"
+    ]
+  },
+  "Compass Trout": {
+    "title": null,
+    "lines": [
+      "The warmth of her hands",
+      "Her steady heart held them close",
+      "Peggy Jean Proctor"
+    ]
+  },
+  "Clever Eagle": {
+    "title": null,
+    "lines": [
+      "Peggy, guiding star",
+      "You lead me home through the dark",
+      "My love, forever"
+    ]
+  },
+  "Lucky Coyote": {
+    "title": null,
+    "lines": [
+      "Flower in the shade",
+      "Stands tall against jarring winds",
+      "Roots sturdy in rock"
+    ]
+  },
+  "Gentle Badger": {
+    "title": null,
+    "lines": [
+      "Peggy Jean Proctor",
+      "lay on the floor beside him:",
+      "Fenn, rock and mortar."
+    ]
+  },
+  "Dusty Salmon": {
+    "title": "The final flight",
+    "lines": [
+      "Death hides on the ground",
+      "My beloved waits at home",
+      "Will she wait in vain?"
+    ]
+  },
+  "Mesa Owl": {
+    "title": null,
+    "lines": [
+      "Peggy's grace and charm",
+      "Smoothed the way for Forrest Fenn",
+      "What more needs be said"
+    ]
+  }
+};
 const OFFICIAL_R1=["Rambling Bear","Canyon Salmon","Drifter Bobcat","Granite Badger","Jade Heron","Hidden Stag","Sunny Wren","Wandering Trout","Midnight Cougar","Mesa Jackal","Ranger Elk","Scarlet Moose","Misty Trout","Jade Cougar","Pebble Hawk","Dusty Beaver","Lonely Lynx","Silver Ram","Scarlet Wren","Cobalt Badger","Wandering Magpie","Stormy Coyote","Rusty Elk","Ember Heron","Quiet Jackal","Silver Finch","Compass Trout","Clever Eagle","Lucky Coyote","Gentle Badger","Dusty Salmon","Mesa Owl"];
 const RKEY=["thrill","tftw","ouaw","secrets"];
 function banner(name){const i=REGIONS.findIndex(r=>r.name===name);if(i<0)return `<h2>${e(name)}</h2>`;const k=RKEY[i];return `<div class="rb" style="--bd:url(img/bg_${k}.jpg)"><img src="img/cover_${k}.jpg" alt=""><span>${e(name)}</span></div>`}
 const STRIP=`<div class="strip">${RKEY.map(k=>`<img src="img/cover_${k}.jpg" alt="">`).join('')}</div>`;
-const KEY="tw-haiku-mobile-v1";
+const KEY="tw-haiku-mobile-r2-v1";
 const RN=["Round of 64","Round of 32","Sweet 16","Elite 8","Final Four","Championship"];
 const SIZES=[32,16,8,4,2,1];
 let W={};try{W=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -689,7 +947,7 @@ function render(){
  if(tab===5&&W["5-0"])h+=`<div class="champ">🏆<br>${e(W["5-0"])}</div>`;
  h+=`<button class="reset" onclick="if(confirm('Reset your picks from the Round of 32 on?')){W={};applyOfficial();localStorage.setItem(KEY,JSON.stringify(W));render()}">Reset my picks</button>`;
  document.getElementById('main').innerHTML=h}
-function hk(x,r,n,w){const d=ENTRIES[x]||{};const lines=(d.lines||["Haiku coming soon"]).map(e).join('<br>');
+function hk(x,r,n,w){const d=(r===0?ENTRIES[x]:(ROUND2_ENTRIES[x]||ENTRIES[x]))||{};const lines=(d.lines||["Haiku coming soon"]).map(e).join('<br>');
  const action=r===0?(w===x?'<div class="off">Official winner</div>':'<div class="off-out">Eliminated</div>'):`<button onclick='setW(${r},${n},${JSON.stringify(x)});openS(${r},${n})'>${w===x?'Winner ✓':'Pick as winner'}</button>`;
  return `<div class="h ${w===x?'win':''}"><div class="n">${e(x)}</div>${d.title?`<div class="t">"${e(d.title)}"</div>`:''}<p>${lines}</p>${action}</div>`}
 function openS(r,n){const [a,b]=pair(r,n);if(!a||!b)return;const w=W[r+"-"+n];
