@@ -748,8 +748,8 @@ header.top h1 .orn {
   <div id="stage">
     <header class="top">
       <h1><span class="orn">&Omega;</span> The Thrill of the Haiku <span class="orn">&Omega;</span></h1>
-      <p class="status">Round 2 &middot; Pick your winners</p>
-      <button type="button" id="reset" title="Clear your picks from the Round of 32 on">Reset my picks</button>
+      <p class="status">Round 3 &middot; Sweet 16 &middot; Pick your winners</p>
+      <button type="button" id="reset" title="Clear your picks from the Sweet 16 on">Reset my picks</button>
     </header>
     <div class="board">
       <div class="rail left">
@@ -1713,7 +1713,157 @@ const ROUND2_ENTRIES = {
   }
 };
 
-const STORAGE_KEY = "tw-haiku-bracket-r2-v1";
+// Official Round 2 winners, in Round of 32 match order. Locked on the live bracket.
+const OFFICIAL_R2 = [
+  "Rambling Bear",
+  "Granite Badger",
+  "Hidden Stag",
+  "Wandering Trout",
+  "Midnight Cougar",
+  "Scarlet Moose",
+  "Jade Cougar",
+  "Pebble Hawk",
+  "Lonely Lynx",
+  "Cobalt Badger",
+  "Stormy Coyote",
+  "Rusty Elk",
+  "Silver Finch",
+  "Clever Eagle",
+  "Lucky Coyote",
+  "Mesa Owl"
+];
+
+// Round 3 (Sweet 16) haikus, shown in Sweet 16 matchups.
+const ROUND3_ENTRIES = {
+  "Rambling Bear": {
+    "title": null,
+    "lines": [
+      "A year in the shit",
+      "Some didn't make it. He did",
+      "Peggy at the door"
+    ]
+  },
+  "Granite Badger": {
+    "title": null,
+    "lines": [
+      "A song of napalm",
+      "Still intones the jungle's souls;",
+      "Ashen lullaby."
+    ]
+  },
+  "Hidden Stag": {
+    "title": null,
+    "lines": [
+      "Anxious, she awaits",
+      "Lives flashing before his eyes",
+      "Jolly Green lifts both"
+    ]
+  },
+  "Wandering Trout": {
+    "title": null,
+    "lines": [
+      "Hateful, wasteful war",
+      "Cut bouquets, fallen flowers",
+      "How can we forget?"
+    ]
+  },
+  "Midnight Cougar": {
+    "title": null,
+    "lines": [
+      "Into the abyss",
+      "How did I get here? he pleads",
+      "Fenn's Moment of Truth"
+    ]
+  },
+  "Scarlet Moose": {
+    "title": null,
+    "lines": [
+      "Quiet mist reborn",
+      "Shooting star upon the chest",
+      "Legends never fade"
+    ]
+  },
+  "Jade Cougar": {
+    "title": null,
+    "lines": [
+      "Where the waters fall",
+      "Tall grass hides what war has claimed",
+      "We remember them"
+    ]
+  },
+  "Pebble Hawk": {
+    "title": null,
+    "lines": [
+      "disguised in delta",
+      "fallen bravo water skies",
+      "literate one reeds"
+    ]
+  },
+  "Lonely Lynx": {
+    "title": null,
+    "lines": [
+      "Mist blurs sky and ground,",
+      "tall grass over silent graves,",
+      "earth keeps what it knows."
+    ]
+  },
+  "Cobalt Badger": {
+    "title": null,
+    "lines": [
+      "Vaulted in embers,",
+      "The nose-armed mine fell early,",
+      "Noiselessly nestled."
+    ]
+  },
+  "Stormy Coyote": {
+    "title": null,
+    "lines": [
+      "Who those brave men were",
+      "The ground and the tall grass know",
+      "But they will not tell"
+    ]
+  },
+  "Rusty Elk": {
+    "title": null,
+    "lines": [
+      "Three-twenty-eight flown",
+      "Score Nam-2 F-100",
+      "Everyone loses"
+    ]
+  },
+  "Silver Finch": {
+    "title": null,
+    "lines": [
+      "Round 3 entry not submitted yet."
+    ]
+  },
+  "Clever Eagle": {
+    "title": null,
+    "lines": [
+      "Great power, great cost",
+      "Jungle rain, a thousand names",
+      "We honor you all"
+    ]
+  },
+  "Lucky Coyote": {
+    "title": null,
+    "lines": [
+      "A hero laments",
+      "Mother and child flee below",
+      "He weeps 'neath his mask."
+    ]
+  },
+  "Mesa Owl": {
+    "title": null,
+    "lines": [
+      "VALKYRIE  WERE THERE!",
+      "'NAM- BULLETS...BOMBS...and NAPALM",
+      "words NOT do JUSTICE!!"
+    ]
+  }
+};
+
+const STORAGE_KEY = "tw-haiku-bracket-r3-v1";
 const ROUNDS = ["r64", "r32", "s16", "e8", "ff", "champ"];
 
 function parseId(id) {
@@ -1750,7 +1900,9 @@ const KNOWN = new Set(Object.keys(ENTRIES));
 
 function isOfficialMatch(id) {
   const { round, n } = parseId(id);
-  return round === "r64" && n >= 0 && n < OFFICIAL_R1.length;
+  if (round === "r64") return n >= 0 && n < OFFICIAL_R1.length;
+  if (round === "r32") return n >= 0 && n < OFFICIAL_R2.length;
+  return false;
 }
 
 function applyOfficialResults() {
@@ -1762,6 +1914,16 @@ function applyOfficialResults() {
       continue;
     }
     winners[`r64-${n}`] = alias;
+  }
+  rebuildSlots();
+  for (let n = 0; n < OFFICIAL_R2.length; n++) {
+    const alias = OFFICIAL_R2[n];
+    const pair = slots[`r32-${n}`] || [];
+    if (pair.indexOf(alias) < 0) {
+      console.error("Official Round 2 winner is not in its match:", n, alias);
+      continue;
+    }
+    winners[`r32-${n}`] = alias;
   }
 }
 
@@ -2067,8 +2229,13 @@ function openModal(id) {
 
 function fillPane(paneId, alias) {
   const pane = document.getElementById(paneId);
-  const r1 = openMatch ? parseId(openMatch).round === "r64" : true;
-  const entry = (r1 ? ENTRIES[alias] : (ROUND2_ENTRIES[alias] || ENTRIES[alias])) || { title: null, lines: [] };
+  const rd = openMatch ? parseId(openMatch).round : "r64";
+  let entry;
+  if (rd === "r64") entry = ENTRIES[alias];
+  else if (rd === "r32") entry = ROUND2_ENTRIES[alias] || ENTRIES[alias];
+  else if (rd === "s16") entry = ROUND3_ENTRIES[alias];
+  else entry = { title: null, lines: ["Haiku coming soon"] };
+  entry = entry || { title: null, lines: [] };
   pane.querySelector(".poem-alias").textContent = alias;
   pane.querySelector(".poem-alias").dataset.alias = alias;
   const titleEl = pane.querySelector(".poem-title");
@@ -2081,7 +2248,7 @@ function fillPane(paneId, alias) {
   }
   const linesEl = pane.querySelector(".poem-lines");
   const lines = entry.lines || [];
-  const pending = lines.length === 1 && lines[0] === "Haiku coming soon";
+  const pending = lines.length === 1 && (lines[0] === "Haiku coming soon" || lines[0] === "Round 3 entry not submitted yet.");
   if (pending) {
     linesEl.innerHTML = `<div class="pending">${escapeHtml(lines[0])}</div>`;
   } else {
